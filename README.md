@@ -24,5 +24,5 @@ It reads the joined Kamernet and Leefbaarometer file, the location file, the han
 
 - Adverts: [Netherlands Rent Properties](https://www.kaggle.com/datasets/juangesino/netherlands-rent-properties), Juan Gesino, CC BY 4.0 (a scrape of kamernet.nl).
 - Liveability: Leefbaarometer 2020, by 4-digit postcode; neighbourhood names from CBS.
-- Map: © OpenStreetMap contributors, © CARTO.
+- Map: © OpenStreetMap contributors.
 - Illustrations and the nine advert pictures were made with AI tools for the prototype; the pictures are labelled "AI image, not a photo".

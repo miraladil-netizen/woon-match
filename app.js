@@ -327,8 +327,9 @@ function refresh(resetPaging) {
 }
 function initMap() {
   if (!window.L) { $('#map').innerHTML = '<p class="small mute" style="padding:60px 20px;text-align:center">The map needs an internet connection.</p>'; return; }
-  MAP = L.map('map', {scrollWheelZoom: false}).setView([52.36, 4.89], 12);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 18}).addTo(MAP);
+  MAP = L.map('map', {scrollWheelZoom: false, zoomControl: false}).setView([52.36, 4.89], 12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19}).addTo(MAP);
+  L.control.zoom({position: 'bottomleft'}).addTo(MAP);
   LAYER = L.layerGroup().addTo(MAP);
 }
 function paintMap(list) {
