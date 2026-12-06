@@ -1,0 +1,105 @@
+"""Build the website's data files from the Woon Match package.
+Usage: python3 build_data.py PACKAGE_DIR OUT_DIR"""
+import sys, json, re, math
+import pandas as pd
+from rdflib import Graph, Namespace, URIRef
+P, OUT = sys.argv[1], sys.argv[2]
+WM = Namespace("https://example.org/woonmatch/ontology#")
+WMV = Namespace("https://example.org/woonmatch/vocab#")
+SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
+DCT = Namespace("http://purl.org/dc/terms/")
+
+J = pd.read_csv(f"{P}/6_input_data/woonmatch_amsterdam_joined.csv")
+LOC = pd.read_csv(f"{P}/6_input_data/woonmatch_location_and_dates.csv").set_index("id")
+LAB = pd.read_excel(f"{P}/6_input_data/400labels.xlsx").set_index("externalId")
+PRED = pd.read_csv(f"{P}/5_ml/predictions_registration.csv").set_index("id")
+EST = pd.read_csv(f"{P}/5_ml/rent_estimates.csv").set_index("id")
+
+g = Graph(); g.parse(f"{P}/2_data_as_rdf/woonmatch-rules-output.ttl")
+rules = {}
+def key(s): return str(s).split("/data/")[1].split("_", 1)[1]
+for s, p, o in g:
+    s = str(s)
+    if "/data/terms_" in s or "/data/home_" in s:
+        k = key(s); name = str(p).split("#")[1]
+        rules.setdefault(k, {})[name] = o.toPython()
+    elif "/data/listing_" in s and p == WM.usesTerm:
+        k = key(s.split("_ev_")[0]); rules.setdefault(k, {}).setdefault("terms", []).append(str(o).split("#")[1])
+    elif s.endswith("_ev_intl") and p == WM.supportingText:
+        k = key(s[:-len("_ev_intl")]); rules.setdefault(k, {})["intlWords"] = str(o)
+
+def nz(v):
+    if v is None: return None
+    if isinstance(v, float) and math.isnan(v): return None
+    return v
+def num(v):
+    v = nz(v)
+    if v is None: return None
+    v = float(v); return int(v) if v.is_integer() else v
+
+CLASS9 = {"zeer onvoldoende":1,"ruim onvoldoende":2,"onvoldoende":3,"zwak":4,"voldoende":5,"ruim voldoende":6,"goed":7,"zeer goed":8,"uitstekend":9}
+FURN = {"Furnished":"gemeubileerd","Unfurnished":"gestoffeerd","Uncarpeted":"kaal"}
+GEN = {"Female":"woman","Male":"man","Mixed":"mixed","Not important":"any"}
+PEOPLE = {"1 person":1,"2 persons":2,"3 persons":3,"4 persons":4,"5 persons":5,"> 5 persons":6}
+PETS = {"No":"no","Yes":"yes","By mutual agreement":"by agreement"}
+OCC = re.compile(r"(max(imaal|imum)?\.?\s*(2|twee|two)\s*(personen|persons|people|pers)|(2|twee|two)\s*(personen|persons|people)|\bcouples?\b|\bstel(len)?\b|samenwonend|for two|voor twee|single (person|tenant) only|1 person only|één persoon|1 persoon|alleen voor 1|only (one|1) person)", re.I)
+IMG = {"studio-1691507","room-1691267","apartment-1690524","apartment-1689923","room-1731811","room-1742761","room-1732518","room-1731817","room-1737097"}
+
+areas, ads = {}, []
+dims = ["physical_environment","nuisance_and_safety","social_cohesion","facilities","housing_stock"]
+for r in J.itertuples(index=False):
+    r = r._asdict(); i = r["id"]; pc = str(r["pc4"])
+    if pc not in areas:
+        areas[pc] = {"hood": r["neighbourhood"], "cls": CLASS9[r["lbm_class_nl"]], "nl": r["lbm_class_nl"], "vs": r["vs_dutch_average"],
+                     "dims": {d: r[f"area_{d}_step"] for d in dims}}
+    ru = rules.get(i, {})
+    a = {"id": i, "t": {"Room":"room","Apartment":"apartment","Studio":"studio","Anti-squat":"anti-squat","Student residence":"student residence"}[r["ptype"]],
+         "rent": int(r["rent"]), "m2": num(r["area"]), "pc": pc,
+         "furn": FURN.get(nz(r["furnish"])), "util": r["rentdetail"] == "Utilities incl.", "extra": num(r["addcosts"]), "dep": num(r["deposit"]),
+         "total": num(ru.get("totalMonthlyCost")),
+         "from": nz(r["available_from"]), "until": nz(r["available_until"]), "stay": r["length_of_stay"],
+         "people": PEOPLE.get(r["mcap"]), "gender": GEN[r["mgender"]],
+         "status": None if r["tenant_status"] == "any" else r["tenant_status"].split("; "),
+         "age": [num(r["min_age"]), num(r["max_age"])],
+         "students": nz(ru.get("openToStudents")), "intl": nz(ru.get("openToInternationals")), "intlW": ru.get("intlWords"),
+         "own": nz(ru.get("ownKitchenAndBathroom")),
+         "kitchen": nz(r["own_kitchen"]), "shower": nz(r["own_shower"]), "toilet": nz(r["own_toilet"]), "living": nz(r["own_living"]),
+         "mates": num(r["housemates"]), "matesG": nz(r["housemates_gender"]), "lang": nz(r["languages"]),
+         "pets": PETS[r["pets"]], "energy": nz(r["energy_label"]),
+         "terms": sorted(set(ru.get("terms", []))), "text": r["text"]}
+    if i in LOC.index:
+        l = LOC.loc[i]; a["lat"], a["lon"] = round(float(l.latitude), 5), round(float(l.longitude), 5)
+        a["seen"] = [l.first_seen, l.last_seen]; a["postal"] = l.postal_code
+    if i in LAB.index:
+        h = LAB.loc[i]
+        a["reg"] = {"v": {1:"possible",2:"not possible"}.get(int(h.registration)), "ev": "hand"}
+        for c, k in (("amenities","nearby"),("view","view")):
+            if not pd.isna(h[c]): a[k] = bool(h[c] == 1)
+    elif i in PRED.index:
+        p = PRED.loc[i]
+        a["reg"] = {"v": p.predicted, "ev": "predicted", "p": float(p.confidence), "w": nz(p.words)} if p.shown else {"v": None, "ev": "none"}
+    else:
+        a["reg"] = {"v": None, "ev": "none"}
+    if i in EST.index:
+        e = EST.loc[i]; a["est"] = [int(e.low), int(e.high), {"below the range":"below","within the range":"within","above the range":"above"}[e.position]]
+    if a["people"] is None:
+        m = OCC.search(r["text"] or "")
+        if m: a["occW"] = m.group(0)
+    if i in IMG: a["img"] = f"img/{i}.jpg"
+    ads.append({k: v for k, v in a.items() if v is not None and v != [] and v != [None, None]})
+
+# Dutch terms with sources, straight from the vocabulary
+v = Graph(); v.parse(f"{P}/1_ontology/woonmatch-vocab.ttl")
+terms = []
+for scheme, group in ((WMV.RentalTerms, None), (WMV.FurnishingLevels, "Furnishing"), (WMV.ContractTypes, "Contracts")):
+    for c in v.subjects(SKOS.inScheme, scheme):
+        lab = lambda p, lang: next((str(o) for o in v.objects(c, p) if getattr(o, "language", None) == lang), None)
+        t = {"id": str(c).split("#")[1], "nl": lab(SKOS.prefLabel, "nl"), "en": lab(SKOS.prefLabel, "en"),
+             "alt": [str(o) for o in v.objects(c, SKOS.altLabel)], "def": lab(SKOS.definition, "en"),
+             "hist": lab(SKOS.historyNote, "en") or lab(SKOS.scopeNote, "en"),
+             "src": sorted(str(o) for o in v.objects(c, DCT.source)), "date": next((str(o) for o in v.objects(c, DCT.date)), None),
+             "group": group, "n": sum(1 for a in ads if str(c).split("#")[1] in a.get("terms", []))}
+        terms.append(t)
+json.dump({"areas": areas, "adverts": ads}, open(f"{OUT}/adverts.json", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(terms, open(f"{OUT}/terms.json", "w"), ensure_ascii=False, indent=1)
+print(len(ads), "adverts,", len(areas), "areas,", len(terms), "terms")

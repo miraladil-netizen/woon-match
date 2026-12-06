@@ -1,0 +1,214 @@
+[
+ {
+  "id": "Inschrijving",
+  "nl": "inschrijving",
+  "en": "Registration",
+  "alt": [
+   "inschrijven"
+  ],
+  "def": "Registering your home address with the municipality in the Personal Records Database (BRP). Anyone staying longer than four months must do this within five days of arrival, and receives a citizen service number (BSN).",
+  "hist": null,
+  "src": [
+   "https://www.government.nl/topics/personal-data/question-and-answer/when-should-i-register-with-the-personal-records-database-as-a-resident"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 213
+ },
+ {
+  "id": "GWL",
+  "nl": "g/w/l",
+  "en": "Utilities (gas, water, electricity)",
+  "alt": [
+   "gas, water en licht",
+   "g/w/e"
+  ],
+  "def": "Gas, water and electricity. 'Incl. g/w/l' means these costs are included in the price you pay the landlord.",
+  "hist": null,
+  "src": [
+   "https://www.bnnvara.nl/artikelen/wat-zijn-je-rechten-in-de-energie-afrekening-als-huurder-met-een-inclusief-huurcontract",
+   "https://www.rijksoverheid.nl/onderwerpen/woning-huren/vraag-en-antwoord/waarom-betaal-ik-servicekosten-en-kosten-voor-gas-water-en-elektriciteit"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 199
+ },
+ {
+  "id": "KaleHuur",
+  "nl": "kale huur",
+  "en": "Bare rent",
+  "alt": [],
+  "def": "The rent for the home alone, listed separately from service costs and utilities.",
+  "hist": "About the price. Not the same as a 'kaal' home (wmv:Kaal).",
+  "src": [
+   "https://www.rijksoverheid.nl/onderwerpen/woning-huren/vraag-en-antwoord/waarom-betaal-ik-servicekosten-en-kosten-voor-gas-water-en-elektriciteit"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 18
+ },
+ {
+  "id": "AllInHuur",
+  "nl": "all-in huur",
+  "en": "All-in rent",
+  "alt": [],
+  "def": "One price in which the bare rent and the service costs are not split.",
+  "hist": null,
+  "src": [
+   "https://www.rijksoverheid.nl/onderwerpen/woning-huren/vraag-en-antwoord/waarom-betaal-ik-servicekosten-en-kosten-voor-gas-water-en-elektriciteit"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 0
+ },
+ {
+  "id": "Servicekosten",
+  "nl": "servicekosten",
+  "en": "Service costs",
+  "alt": [],
+  "def": "Costs on top of the bare rent, for example cleaning, insurance or small repairs. Gas, water and electricity count as service costs only when you get them through the landlord.",
+  "hist": null,
+  "src": [
+   "https://www.rijksoverheid.nl/onderwerpen/woning-huren/vraag-en-antwoord/waarom-betaal-ik-servicekosten-en-kosten-voor-gas-water-en-elektriciteit"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 19
+ },
+ {
+  "id": "Borg",
+  "nl": "borg",
+  "en": "Deposit",
+  "alt": [
+   "waarborgsom"
+  ],
+  "def": "Money the tenant pays as security for unpaid rent or damage. The landlord must pay it back within 14 days after the tenancy ends.",
+  "hist": "For contracts signed before 1 July 2023, which covers our 2019-2020 adverts, the deposit could be up to three months' bare rent. Since then the maximum is two months.",
+  "src": [
+   "https://www.rijksoverheid.nl/vraag-en-antwoord/woning-huren/woning-huren-waarborgsom"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 230
+ },
+ {
+  "id": "Energielabel",
+  "nl": "energielabel",
+  "en": "Energy label",
+  "alt": [],
+  "def": "Shows how energy-efficient a home is, from A++++ (most efficient) to G (least). It is valid for ten years and must be provided when a home is rented out.",
+  "hist": null,
+  "src": [
+   "https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 2
+ },
+ {
+  "id": "Kijkavond",
+  "nl": "kijkavond",
+  "en": "Viewing evening",
+  "alt": [
+   "hospiteeravond",
+   "instemmingsavond"
+  ],
+  "def": "An evening when candidates for a room in a shared house view the room and meet the residents, who then choose the new housemate.",
+  "hist": null,
+  "src": [
+   "https://www.studiekeuze123.nl/nieuws/hospiteren-hoe-dan"
+  ],
+  "date": "2026-12-02",
+  "group": null,
+  "n": 57
+ },
+ {
+  "id": "Kaal",
+  "nl": "kaal",
+  "en": "Bare (shell)",
+  "alt": [],
+  "def": "Essentially bare: no furniture, no floor coverings and no appliances.",
+  "hist": "Do not confuse with 'kale huur' (wmv:KaleHuur), which is about the price, not the furnishing. A word search for 'kaal' or 'kale' will hit both.",
+  "src": [
+   "https://uprent.nl/guide/dictionary"
+  ],
+  "date": "2026-12-02",
+  "group": "Furnishing",
+  "n": 11
+ },
+ {
+  "id": "Gestoffeerd",
+  "nl": "gestoffeerd",
+  "en": "Semi-furnished",
+  "alt": [],
+  "def": "Has flooring, curtains and basic light fixtures, but no movable furniture.",
+  "hist": null,
+  "src": [
+   "https://uprent.nl/guide/dictionary",
+   "https://www.luntero.com/resource/glossary/term/semi-furnished-gestoffeerd"
+  ],
+  "date": "2026-12-02",
+  "group": "Furnishing",
+  "n": 72
+ },
+ {
+  "id": "Gemeubileerd",
+  "nl": "gemeubileerd",
+  "en": "Furnished",
+  "alt": [],
+  "def": "Comes with essential furniture and appliances, ready to move into.",
+  "hist": null,
+  "src": [
+   "https://uprent.nl/guide/dictionary"
+  ],
+  "date": "2026-12-02",
+  "group": "Furnishing",
+  "n": 213
+ },
+ {
+  "id": "VastHuurcontract",
+  "nl": "vast huurcontract",
+  "en": "Permanent contract",
+  "alt": [
+   "huurcontract voor onbepaalde tijd"
+  ],
+  "def": "A contract with no end date. It ends only when the tenant or landlord gives notice.",
+  "hist": null,
+  "src": [
+   "https://www.rijksoverheid.nl/onderwerpen/woning-verhuren/vraag-en-antwoord/verschillende-soorten-huurcontracten-voor-een-woning"
+  ],
+  "date": "2026-12-02",
+  "group": "Contracts",
+  "n": 2
+ },
+ {
+  "id": "TijdelijkHuurcontract",
+  "nl": "tijdelijk huurcontract",
+  "en": "Temporary contract",
+  "alt": [],
+  "def": "A contract with a fixed end date, at most two years, that ends on that date without notice.",
+  "hist": null,
+  "src": [
+   "https://www.rijksoverheid.nl/onderwerpen/woning-verhuren/vraag-en-antwoord/verschillende-soorten-huurcontracten-voor-een-woning"
+  ],
+  "date": "2026-12-02",
+  "group": "Contracts",
+  "n": 0
+ },
+ {
+  "id": "Tussenhuur",
+  "nl": "tussenhuur",
+  "en": "Interim let",
+  "alt": [
+   "diplomatenclausule"
+  ],
+  "def": "The owner lets the home while temporarily away, and the tenant leaves when the owner returns.",
+  "hist": null,
+  "src": [
+   "https://www.rijksoverheid.nl/onderwerpen/woning-verhuren/vraag-en-antwoord/verschillende-soorten-huurcontracten-voor-een-woning"
+  ],
+  "date": "2026-12-02",
+  "group": "Contracts",
+  "n": 0
+ }
+]
