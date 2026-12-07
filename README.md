@@ -4,7 +4,7 @@
 
 Live website: https://miraladil-netizen.github.io/woon-match/
 
-Woon Match is a proof of concept by Group 5 for the course Information Organisation (University of Amsterdam, 2026). It turns 5,984 rental adverts from Kamernet (July 2019 to March 2020) into the same set of facts, so that people can filter on what matters to them. Every fact on the site says where it comes from, and adverts that leave something out are shown separately instead of being hidden.
+Woon Match is a proof of concept by Group 5 for the course Information Organisation (University of Amsterdam, 2026). It turns 5,968 rental adverts from Kamernet (July 2019 to March 2020) into the same set of facts, so that people can filter on what matters to them. Every fact on the site says where it comes from, and adverts that leave something out are shown separately instead of being hidden.
 
 ## What you can do on the site
 
@@ -38,7 +38,7 @@ assets/
   img/illustrations/        home page illustrations (AI-generated)
   img/homes/                pictures shown on adverts (AI-generated, labelled as such on the site)
 data/
-  adverts.json              the 5,984 adverts as facts, with their sources
+  adverts.json              the 5,968 adverts as facts, with their sources
   terms.json                Dutch renting terms with definitions and sources
 build/
   build_data.py             makes the two data files from the Woon Match package and the ML labels
@@ -78,7 +78,7 @@ It reads these files:
 | `2_data_as_rdf/woonmatch-rules-output.ttl` | facts worked out by the ontology rules |
 | `1_ontology/woonmatch-vocab.ttl` | the Dutch renting terms |
 
-Run it again after any of those files change.
+Run it again after any of those files change. The script leaves out adverts whose monthly price is under €200 (16 adverts with typos such as €1 a month).
 
 ## How the labels were made
 

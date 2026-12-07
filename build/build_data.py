@@ -62,7 +62,7 @@ def cue(pattern, text, skip_fee=False):
 REG = {"possible": "possible", "not_possible": "not possible", "not_mentioned": None}
 SRC = {"hand label": "hand", "word_rules": "inferred"}
 
-areas, ads = {}, []
+areas, ads, dropped = {}, [], []
 dims = ["physical_environment","nuisance_and_safety","social_cohesion","facilities","housing_stock"]
 for r in J.itertuples(index=False):
     r = r._asdict(); i = r["id"]; pc = str(r["pc4"])
@@ -104,6 +104,9 @@ for r in J.itertuples(index=False):
         m = OCC.search(r["text"] or "")
         if m: a["occW"] = m.group(0)
     if i in IMG: a["img"] = f"assets/img/homes/{IMG[i]}.jpg"
+    # A monthly price under EUR 200 is a typo in the advert (e.g. EUR 1); leave those adverts out
+    if (a["total"] if a["total"] is not None else a["rent"]) < 200:
+        dropped.append(i); continue
     ads.append({k: v for k, v in a.items() if v is not None and v != [] and v != [None, None]})
 
 # Dutch terms with sources, straight from the vocabulary
@@ -120,4 +123,4 @@ for scheme, group in ((WMV.RentalTerms, None), (WMV.FurnishingLevels, "Furnishin
         terms.append(t)
 json.dump({"areas": areas, "adverts": ads}, open(f"{OUT}/adverts.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(terms, open(f"{OUT}/terms.json", "w"), ensure_ascii=False, indent=1)
-print(len(ads), "adverts,", len(areas), "areas,", len(terms), "terms")
+print(len(ads), "adverts (", len(dropped), "left out for a price under EUR 200),", len(areas), "areas,", len(terms), "terms")
