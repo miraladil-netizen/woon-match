@@ -1,0 +1,15 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+pandas = "*"
+numpy = "*"
+scikit-learn = "*"
+matplotlib = "*"
+openpyxl = "*"
+notebook = "*"
+ipykernel = "*"
+
+[dev-packages]

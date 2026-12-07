@@ -1,0 +1,32 @@
+0 - not mentioned
+1 - possible
+2 - not possible
+
+notes: 
+variants of registration seen:
+
+(labeled as possible)
+registration required (room-1749938)
+don't have to register (but ok if you do) (room-1717221)
+registration only possible on long-term renting (possible if you fulfill the conditions) (room-1743577)
+has to be discussed with landlord (room-1726493)
+registration right (studio-1758827)
+only possible for long-term 6 month minimum (room-1729346)
+☑️Registration (room-1732850)
+
+(labeled as not possible)
+preferably not (unlikely to work, so listed as not possible) (room-1695205)
+we can´t offer registration (room-1769443)
+
+
+typos
+- registrate (apartment-172585)
+- quite a few (forgot to save the ids)
+shows that word matching might not be end-all?
+
+
+amenities: closeness to any amenity that is not part of the apartment (complex) mentioned (public transport, shops, parks, universities, etc.) Mentioning closeness to city centre also counts.
+
+peaceful: environment is quiet, peaceful, relaxed, etc. Cozy doesn't count (used for rooms themselves). Lovely also doesn't count since it's too broad of a word (also doesn't directly mean peacefull).
+
+view: mentions that you can see something from the room/apartment (good view, view on sea, view on courtyard, etc.). Not sunlight from windows.

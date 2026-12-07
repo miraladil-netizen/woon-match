@@ -41,7 +41,12 @@ data/
   adverts.json              the 5,984 adverts as facts, with their sources
   terms.json                Dutch renting terms with definitions and sources
 build/
-  build_data.py             makes the two data files from the Woon Match package
+  build_data.py             makes the two data files from the Woon Match package and the ML labels
+ml/
+  woon_match_ml.ipynb       the machine-learning notebook: word rules vs logistic regression vs random forest
+  data/                     the adverts and the 450 hand labels (with the original label files and labelling notes)
+  outputs/                  results, confusion matrices and the labels for every advert
+  README.md                 how to set up and run the notebook
 .nojekyll                   tells GitHub Pages to serve the files as they are
 ```
 
@@ -57,10 +62,10 @@ Then go to http://localhost:8000. Double-clicking `index.html` does not work, be
 
 ## Rebuild the data
 
-`build/build_data.py` makes `data/adverts.json` and `data/terms.json` from the Woon Match package (version of 6 December 2026) and the labels from the group's ML notebook (`woon_match_ml`):
+`build/build_data.py` makes `data/adverts.json` and `data/terms.json` from the Woon Match package (version of 6 December 2026) and the labels from the group's ML notebook in `ml/`:
 
     pip install pandas openpyxl rdflib
-    python3 build/build_data.py path/to/woonmatch_package data path/to/woon_match_ml/outputs/labels_all_adverts.csv
+    python3 build/build_data.py path/to/woonmatch_package data ml/outputs/labels_all_adverts.csv
 
 It reads these files:
 
@@ -68,7 +73,7 @@ It reads these files:
 |---|---|
 | `6_input_data/woonmatch_amsterdam_joined.csv` | the adverts joined with the Leefbaarometer |
 | `6_input_data/woonmatch_location_and_dates.csv` | map positions and dates |
-| `woon_match_ml/outputs/labels_all_adverts.csv` | registration, places nearby and view for every advert: hand labels for 450 adverts, word rules for the rest |
+| `ml/outputs/labels_all_adverts.csv` (in this repository) | registration, places nearby and view for every advert: hand labels for 450 adverts, word rules for the rest |
 | `5_ml/rent_estimates.csv` | what similar homes ask (gradient boosting on the advert's facts and text) |
 | `2_data_as_rdf/woonmatch-rules-output.ttl` | facts worked out by the ontology rules |
 | `1_ontology/woonmatch-vocab.ttl` | the Dutch renting terms |
@@ -77,7 +82,7 @@ Run it again after any of those files change.
 
 ## How the labels were made
 
-The group hand-labelled 450 adverts for registration, places nearby, quiet surroundings and view. On those, simple word rules were compared with logistic regression and a random forest. The word rules scored best on all four labels (registration: accuracy 0.94, macro F1 0.90 on a held-out set), so the word rules label every other advert. The notebook and its results are in the group's `woon_match_ml` folder.
+The group hand-labelled 450 adverts for registration, places nearby, quiet surroundings and view. On those, simple word rules were compared with logistic regression and a random forest. The word rules scored best on all four labels (registration: accuracy 0.94, macro F1 0.90 on a held-out set), so the word rules label every other advert. The notebook and its results are in `ml/`.
 
 What similar homes ask is estimated by a gradient-boosting model trained on the other landlords' adverts (typical error about €108 a month).
 
@@ -90,4 +95,4 @@ What similar homes ask is estimated by a gradient-boosting model trained on the 
 
 ## Team
 
-Group 5, Information Organisation, University of Amsterdam, 2026: Miral (ontology and website), Hana and Justin (hand labelling, data cleaning and joining), and Wilhem (machine learning).
+Group 5, Information Organisation, University of Amsterdam, 2026: Miral (ontology and website), Hana and Justin (hand labelling, data cleaning and joining), and Wilhem (machine learning, `ml/`).
