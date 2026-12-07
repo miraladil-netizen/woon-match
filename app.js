@@ -447,7 +447,7 @@ function pageAdvert(id) {
     <div><div class="aphoto"><img src="${pic(a).src}" alt="${pic(a).own ? 'AI-generated picture based on this advert' : 'AI-generated picture of a similar home, not this one'}"><span class="note" style="position:absolute;right:12px;bottom:12px;background:var(--ink);color:#fff;border-radius:50px;padding:3px 10px;font-size:12px">${pic(a).own ? 'AI image made from this advert, not a photo' : 'AI image of a similar home, not a photo of this one'}</span></div></div>
     <div class="stack">
       <a class="btn yellow block" href="#/apply/${a.id}${pq()}">Preview application</a>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="addcmp">${inCmp ? 'Remove from compare' : 'Add to compare'}</button><span class="btn sm" style="cursor:default">Kamernet ${a.id}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="addcmp">${inCmp ? 'Remove from compare' : 'Add to compare'}</button></div>
       <div class="box" id="this-advert"><h3>This advert</h3>
         <div class="kv"><span>Source</span><span>Kamernet</span></div><div class="kv"><span>Advert number</span><span>${a.id}</span></div>
         <div class="kv"><span>Online</span><span>${a.seen ? `${fdate(a.seen[0])} to ${fdate(a.seen[1])}, now offline` : '2019–2020, now offline'}</span></div>
@@ -526,7 +526,7 @@ function confirmList(a, persona) {
 }
 function draftFor(a, persona) {
   const P = PERSONAS[persona];
-  const what = `your ${(TYPE[a.t] || 'home').toLowerCase()} (Kamernet ${a.id})`;
+  const what = `your ${(TYPE[a.t] || 'home').toLowerCase()} in ${hoodShort(a)}`;
   const intro = persona === 'daniel' ? `My partner and I are interested in ${what}.` : persona === 'sara' ? `I am 27 and working, and I am interested in ${what}.` : persona === 'lina' ? `I am an international student here for one year, and I am interested in ${what}.` : `I am interested in ${what}.`;
   const qs = confirmList(a, persona).slice(0, 3).map(i => i[3]);
   return `Hello,\n\n${intro}\n\n${qs.join('\n\n')}\n\nThank you,\n${P ? P.name : '[Your name]'}`;
@@ -549,7 +549,7 @@ function pageApply(id) {
   <div class="panel"><h2>Your draft message</h2><p class="sub">Review and edit before using this draft.${persona ? ' Personal details come from the search you started from.' : ''}</p>
     <label class="sr" for="draft">Draft message</label><textarea id="draft" class="draft">${esc(draft)}</textarea>
     <a class="btn yellow block" href="#/sent/${a.id}${pq()}" id="prev">Preview message</a>
-    <p class="small mute" style="margin-top:12px">Simulation only · the advert is offline. No message is sent and no information is shared with Kamernet.</p></div></div></div>`;
+    <p class="small mute" style="margin-top:12px">This is a demo. No message is sent and nothing is shared with the landlord.</p></div></div></div>`;
   $('#draft').oninput = e => sessionStorage.setItem(key, e.target.value);
   $('#prev').onclick = () => sessionStorage.setItem(key, $('#draft').value);
 }
@@ -557,7 +557,7 @@ function pageSent(id) {
   const a = BYID[id]; if (!a) return pageAdvert(id);
   const key = 'wm-draft-' + id + '-' + (F.p || '');
   const draft = sessionStorage.getItem(key) || draftFor(a, F.p);
-  app().innerHTML = `<div class="wrap page" style="max-width:1200px"><h1>Message preview · nothing sent</h1><p style="margin:14px 0 22px">This is a simulation for an offline historical advert. Nothing has been sent or shared with Kamernet.</p>
+  app().innerHTML = `<div class="wrap page" style="max-width:1200px"><h1>Message preview · nothing sent</h1><p style="margin:14px 0 22px">This is a demo. Nothing has been sent or shared with the landlord.</p>
     <h2 style="font-weight:500;margin-bottom:14px">Your draft</h2><div class="panel" style="white-space:pre-line;max-width:680px;border-color:var(--ink);font-size:14px">${esc(draft)}</div>
     <div class="stack" style="margin-top:20px"><a class="btn yellow block" href="#/apply/${id}${pq()}">Back to edit this draft</a><a class="btn block" href="#/advert/${id}${pq()}">Back to the advert</a></div></div>`;
 }
