@@ -46,7 +46,7 @@ const hood = a => area(a).hood || 'Amsterdam';
 const hoodShort = a => hood(a).split(';')[0].replace(/\s*\([^)]*\)/, '').trim();
 const RENTTAG = {below: 'Below similar homes', within: 'Within the range of similar homes', above: 'Above similar homes'};
 const rentTag = a => a.est ? `<span class="rent ${a.est[2]}">${RENTTAG[a.est[2]]}</span>` : '';
-const peopleTxt = n => n == null ? null : n === 1 ? 'One person' : n >= 6 ? 'More than five people' : `Up to ${['', 'one', 'two', 'three', 'four', 'five'][n]} people`;
+const peopleTxt = n => n == null ? null : n === 1 ? '1 person' : n >= 6 ? 'More than 5 people' : `Up to ${n} people`;
 function whoFor(a) {
   const g = {any: 'any gender', mixed: 'any gender', woman: 'a woman', man: 'a man'}[a.gender];
   let [lo, hi] = a.age || [];
@@ -76,14 +76,14 @@ const FD = {
     opts: [['700', 'Up to €700'], ['900', 'Up to €900'], ['1200', 'Up to €1,200'], ['1500', 'Up to €1,500'], ['1800', 'Up to €1,800']], test: (a, v) => cost(a) <= +v, short: v => `Up to ${eur(v)} / month`},
   type: {name: 'Property type', ev: 'stated', opts: [['room', 'Room'], ['studio', 'Studio'], ['apartment', 'Apartment'], ['apst', 'Apartment or studio']],
     test: (a, v) => v === 'apst' ? (a.t === 'apartment' || a.t === 'studio') : a.t === v},
-  reg: {name: 'Registration', ev: 'predicted', evText: 'Our team + AI', desc: 'Read from the advert text. Ask the landlord before you rely on it.', unk: 'registration',
+  reg: {name: 'Registration', ev: 'predicted', evText: 'Our team + AI', desc: 'Whether you can register at this address (inschrijven). Read from the advert text, so ask the landlord before you rely on it.', unk: 'registration',
     opts: [['possible', 'Possible'], ['not possible', 'Not possible']], test: (a, v) => a.reg.v == null ? null : a.reg.v === v},
   stay: {name: 'Length of stay', ev: 'inferred', desc: 'Long-term means no stated end date or at least 12 months.', anyLabel: 'Any duration',
     opts: [['long-term', 'Long-term'], ['temporary', 'Temporary']], test: (a, v) => a.stay === v},
   intl: {name: 'International tenants', long: 'Open to internationals', ev: 'inferred', desc: 'Only when the advert says so in words.', unk: 'whether internationals are welcome',
     opts: [['yes', 'Welcome'], ['no', 'Not welcome']], test: (a, v) => a.intl == null ? null : (v === 'yes') === a.intl},
   furn: {name: 'Furnishing', ev: 'stated', unk: 'the furnishing', opts: Object.entries(FURN), test: (a, v) => a.furn == null ? null : a.furn === v},
-  people: {name: 'People moving in', ev: 'stated', unk: 'how many people', opts: [['1', 'One'], ['2', 'Two'], ['3', 'Three or more']],
+  people: {name: 'Occupancy', long: 'Occupancy: how many people may live here', ev: 'stated', desc: 'How many people the landlord allows to live in the home. Not the same as how many can register there.', unk: 'how many people may live here', opts: [['1', 'At least 1 person'], ['2', 'At least 2 people'], ['3', 'At least 3 people']],
     test: (a, v) => a.people == null ? null : a.people >= +v},
   live: {name: 'Neighbourhood rating', long: 'How liveable the neighbourhood is (government rating, 2020)', ev: 'official', desc: 'The Dutch government’s liveability rating for the neighbourhood (by postcode) in 2020. It does not promise the neighbourhood is safe.',
     opts: [['5', 'Sufficient or above'], ['6', 'Amply sufficient or above'], ['7', 'Good or above'], ['8', 'Very good or above'], ['9', 'Excellent']], test: (a, v) => (area(a).cls || 0) >= +v},
@@ -183,7 +183,7 @@ const icon = {
 
 function pageHome() {
   const n = fmtN(ADS.length);
-  const start = (p, img, h, t) => `<a class="start" href="${listLink({...PERSONAS[p].set, p})}"><div class="ill"><img src="img/${img}.png" alt=""></div><h3>${h} &nbsp;→</h3><p>${t}</p></a>`;
+  const start = (p, img, h, t) => `<a class="start" href="${listLink({...PERSONAS[p].set, p})}"><div class="ill"><img src="assets/img/illustrations/${img}.png" alt=""></div><h3>${h} &nbsp;→</h3><p>${t}</p></a>`;
   const IC = {
     reg: '<rect x="12" y="8" width="30" height="40" rx="3" fill="#fff" stroke="#131312" stroke-width="2.5"/><path d="M18 18h18M18 25h18M18 32h10" stroke="#131312" stroke-width="2.5"/><circle cx="42" cy="42" r="10" fill="#d8c13c" stroke="#131312" stroke-width="2.5"/><path d="m37 42 3.5 3.5L47 39" fill="none" stroke="#131312" stroke-width="2.5"/>',
     silent: '<path d="M8 14a6 6 0 0 1 6-6h28a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H24l-10 9v-9a6 6 0 0 1-6-6z" fill="#fff" stroke="#131312" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="20" cy="23" r="2.5" fill="#131312"/><circle cx="28" cy="23" r="2.5" fill="#d8c13c" stroke="#131312" stroke-width="1.5"/><circle cx="36" cy="23" r="2.5" fill="#131312"/>',
@@ -205,7 +205,7 @@ function pageHome() {
     <div class="hero-top"><div>
       <h1>Amsterdam rental listings, with evidence for every fact</h1>
       <p>Explore ${n} Kamernet adverts from 2019–2020. Filter on what matters to you, see which adverts don’t say, and check where each fact comes from.</p>
-    </div><img src="img/hero.png" alt="Canal houses, one window under a magnifying glass"></div>
+    </div><img src="assets/img/illustrations/hero.png" alt="Canal houses, one window under a magnifying glass"></div>
     <form class="searchrow" id="homesearch" role="search">
       <label class="sr" for="hq">Search rental listings</label>
       <input id="hq" type="search" placeholder="Postcode, neighbourhood or a word from the advert">
@@ -215,7 +215,7 @@ function pageHome() {
     <div class="starts">
       ${start('lina', 'lina', 'A room where I can register', 'Registration sits in the advert text. We read it and make it a filter.')}
       ${start('sara', 'sara', 'A long-term room that is open to me', 'Say who you are and how long you want to stay, then check the neighbourhood.')}
-      ${start('daniel', 'daniel', 'A home for a couple', 'Keep the adverts that don’t say how many people, and see what similar homes ask.')}
+      ${start('daniel', 'daniel', 'A home for a couple', 'See homes for two, plus adverts that don’t say how many people may live there.')}
     </div>
   </div></section>
   <section class="six"><div class="wrap"><h2>Six ways to understand an advert</h2><div class="sixgrid">
@@ -270,9 +270,9 @@ function cardFacts(a) {
   const add = (k, v, e) => out.push(`<div>${esc(k)}${v}<div class="mute">${e}</div></div>`);
   const ks = activeKeys();
   if (ks.includes('people') || F.p === 'daniel') {
-    if (a.people != null) add('', esc(a.people === 1 ? 'For 1 person' : `For ${a.people >= 6 ? 'more than 5' : a.people} people`), ev('stated'));
-    else if (a.occW) add('', `Text: “${esc(a.occW)}”; confirm`, 'Ask the landlord');
-    else add('People: ', 'not specified', ev('none'));
+    if (a.people != null) add('Occupancy: ', esc(peopleTxt(a.people).toLowerCase()), ev('stated'));
+    else if (a.occW) add('Occupancy: ', `the description says “${esc(a.occW)}”`, 'Check with the landlord');
+    else add('Occupancy: ', 'not stated', ev('none'));
   }
   if (ks.includes('reg') || F.p === 'lina' || !ks.length) add('Registration: ', regTxt(a.reg).toLowerCase(), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev));
   if (ks.includes('gender') || ks.includes('age') || ks.includes('status') || F.p === 'sara') add('', esc(whoFor(a)), ev('stated'));
@@ -281,11 +281,11 @@ function cardFacts(a) {
   if (a.est) add('Similar homes: ', `${eur(a.est[0])} to ${eur(a.est[1])}`, ev('predicted'));
   return out.slice(0, 4).join('');
 }
-const POOL = {room: ['room-1691267', 'room-1731811', 'room-1742761', 'room-1731817', 'room-1737097'], studio: ['studio-1691507', 'room-1732518'], apartment: ['apartment-1690524', 'apartment-1689923']};
+const POOL = {room: ['room-1', 'room-2', 'room-3', 'room-4', 'room-5'], studio: ['studio-1', 'studio-2'], apartment: ['apartment-1', 'apartment-2']};
 function pic(a) {
   if (a.img) return {src: a.img, own: true};
   const pool = POOL[a.t] || POOL.room; let h = 0; for (const c of a.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return {src: `img/${pool[h % pool.length]}.jpg`, own: false};
+  return {src: `assets/img/homes/${pool[h % pool.length]}.jpg`, own: false};
 }
 const picNote = p => p.own ? 'AI image, not a photo' : 'AI image of a similar home';
 function photo(a) {
@@ -443,7 +443,7 @@ function pageAdvert(id) {
   const crow = (k, e, v, cls = '') => `<div class="crow ${cls}"><span class="l">${k} ${e}</span><b>${v}</b></div>`;
   const hc = (k, v, e, s) => `<div class="hcard"><span class="k">${k}</span><span class="v">${v}</span>${s ? `<span class="s">${s}</span>` : ''}<span>${e}</span></div>`;
   const kb = kbTxt(a);
-  const people = a.people != null ? esc(peopleTxt(a.people)) : a.occW ? `The landlord left this empty. The text says “${esc(a.occW)}”: confirm` : 'Not specified';
+  const people = a.people != null ? esc(peopleTxt(a.people)) : a.occW ? `The description says “${esc(a.occW)}”. Check with the landlord.` : 'Not stated';
   const firstTerm = a.terms?.[0] || (a.reg.v ? 'Inschrijving' : a.furn ? cap(a.furn) : 'Borg');
   const labelledBy = ['the landlord', 'our own checks', a.reg.ev === 'predicted' || a.est ? 'an AI estimate' : '', a.reg.ev === 'hand' ? 'our team' : '', 'government data'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
   app().innerHTML = `<div class="wrap" style="padding-bottom:64px">
@@ -475,7 +475,7 @@ function pageAdvert(id) {
       ${crow('Deposit (<span class="term" role="button" tabindex="0" data-term="Borg">borg</span>)', a.dep != null ? ev('stated') : ev('none'), a.dep != null ? eur(a.dep) : 'Not stated')}
     </section>
     <section class="blk" id="highlights"><h2>Highlights</h2><div class="hgrid">
-      ${hc('Registration', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev === 'hand' ? 'hand' : 'predicted'), a.reg.ev === 'predicted' ? `Our AI read this in the advert and is ${Math.round(a.reg.p * 100)}% sure. Ask the landlord to confirm.` : a.reg.ev === 'hand' ? 'One of our team read this advert.' : 'The advert says nothing about registration.')}
+      ${hc('Can you register at this address?', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev === 'hand' ? 'hand' : 'predicted'), a.reg.ev === 'predicted' ? `Our AI read this in the advert and is ${Math.round(a.reg.p * 100)}% sure. Ask the landlord to confirm.` : a.reg.ev === 'hand' ? 'One of our team read this advert.' : 'The advert says nothing about registration.')}
       ${hc('Length of stay', esc(stayTxt(a)), ev('inferred'), 'From the dates the landlord gave.')}
       ${hc('Kitchen and bathroom', esc(kb || 'Not stated'), kb ? ev('inferred') : ev('none'))}
       ${hc('Furnishing', a.furn ? `<span class="term" role="button" tabindex="0" data-term="${cap(a.furn)}">${cap(a.furn)}</span> (${FURN[a.furn].split('(')[1].replace(')', '')})` : 'Not stated', a.furn ? ev('stated') : ev('none'))}
@@ -487,7 +487,7 @@ function pageAdvert(id) {
     </div></section>
     <section class="blk" id="who"><h2>Who it’s for</h2><div class="hgrid">
       ${hc('Who it’s for', esc(whoFor(a)), ev('stated'))}
-      ${hc('People moving in', people, a.people != null ? ev('stated') : ev('none'))}
+      ${hc('Occupancy', people, a.people != null ? ev('stated') : ev('none'), 'How many people may live here. This is not the same as how many can register at the address.')}
       ${hc('Open to internationals', a.intl == null ? 'Not mentioned' : a.intl ? 'Welcome' : 'Not welcome', a.intl == null ? ev('none') : ev('inferred'), a.intlW ? `The advert says “${esc(a.intlW)}”.` : '')}
       ${hc('Open to students', a.students == null ? 'Yes, any status' : a.students ? 'Yes' : 'No', a.students == null ? ev('stated') : ev('inferred'))}
       ${a.mates != null ? hc('Housemates', a.mates === 0 ? 'None' : `${a.mates}${a.matesG ? ', ' + {female: 'women', male: 'men', mixed: 'mixed'}[a.matesG] : ''}`, ev('stated')) : ''}
@@ -520,9 +520,9 @@ document.addEventListener('click', e => {
 /* ----- application preview ----- */
 function confirmList(a, persona) {
   const items = [];
-  if ((persona === 'daniel' || F.people === '2') && a.people == null) items.push(['People moving in', a.occW ? `The landlord left this empty; the text says “${a.occW}”` : 'The landlord left this empty', ev('none'),
-    a.occW ? `The text says “${a.occW}”, but the landlord did not say how many people can live here. Could you confirm that two people may live here?` : 'The advert does not say how many people can live here. Could you confirm that two people may live here?']);
-  if ((persona === 'daniel' || F.people === '2') && a.people === 1) items.push(['People moving in', 'The landlord says one person', ev('stated'), 'The advert says one person. Would you consider a couple?']);
+  if ((persona === 'daniel' || F.people === '2') && a.people == null) items.push(['Occupancy', a.occW ? `Not filled in, but the description says “${a.occW}”` : 'Not stated in the advert', ev('none'),
+    a.occW ? `Your advert says “${a.occW}”. Could you confirm whether two people may live here?` : 'The advert does not say how many people can live here. Could you confirm that two people may live here?']);
+  if ((persona === 'daniel' || F.people === '2') && a.people === 1) items.push(['Occupancy', 'The landlord says one person', ev('stated'), 'The advert says one person. Would you consider a couple?']);
   if (a.reg.v === 'possible') items.push(['Registration', `Possible (${a.reg.ev === 'hand' ? 'checked by our team' : 'AI estimate'})`, ev(a.reg.ev), 'The advert says registration is possible. Could you confirm that I can register at this address?']);
   else if (a.reg.v === 'not possible') items.push(['Registration', `Not possible (${a.reg.ev === 'hand' ? 'checked by our team' : 'AI estimate'})`, ev(a.reg.ev), 'The advert also says registration is not possible. Could you confirm that?']);
   else items.push(['Registration', 'Not mentioned', ev('none'), 'The advert does not mention registration. Can I register with the municipality at this address?']);
@@ -547,7 +547,7 @@ function pageApply(id) {
   const known = [fr('Total per month', a.total != null ? `${eur(a.total)}${a.util ? ', utilities included' : ''}` : `${eur(a.rent)} rent; extra costs not stated`, a.total != null ? ev('inferred') : ev('none')),
     a.est ? fr('Similar homes ask', `${eur(a.est[0])} to ${eur(a.est[1])}`, ev('predicted')) : '', fr('Length of stay', esc(stayTxt(a)), ev('inferred')),
     fr('Registration', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev)), fr('Who it’s for', esc(whoFor(a)), ev('stated'))];
-  const conf = confirmList(a, persona).filter(i => !i[2].includes('ev-stated') || i[0] === 'People moving in');
+  const conf = confirmList(a, persona).filter(i => !i[2].includes('ev-stated') || i[0] === 'Occupancy');
   app().innerHTML = `<div class="wrap"><a class="back" href="#/advert/${a.id}${pq()}">‹ Back to the advert</a>
   <h1>Application preview · nothing is sent</h1><p class="mute" style="font-size:17px;margin:14px 0 22px">${esc(title(a))}, ${esc(hoodShort(a))} · ${a.total != null ? eur(a.total) + ' /month, all in' : eur(a.rent) + ' /month rent'}</p>
   <div class="apply"><div class="stack" style="gap:16px">
@@ -579,7 +579,8 @@ function pageCompare() {
     ${row('Monthly total', a.total != null ? `${eur(a.total)}${a.util ? ' · utilities included' : ''}` : `${eur(a.rent)} rent; extras not stated`, a.total != null ? ev('inferred') : ev('none'))}
     ${row('Similar homes ask', a.est ? `${eur(a.est[0])} to ${eur(a.est[1])}` : 'No estimate', a.est ? RENTTAG[a.est[2]] + ' · ' + ev('predicted') : '')}
     ${row('Registration', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev))}
-    ${row('Who it’s for', esc(cap((a.people ? peopleTxt(a.people) + ', ' : '') + whoFor(a).toLowerCase())), ev('stated'))}
+    ${row('Occupancy', a.people != null ? esc(peopleTxt(a.people)) : 'Not stated', a.people != null ? ev('stated') : ev('none'))}
+    ${row('Who it’s for', esc(whoFor(a)), ev('stated'))}
     ${row('Length of stay', esc(stayTxt(a)), ev('inferred'))}
     ${row('Deposit', a.dep != null ? eur(a.dep) : 'Not stated', a.dep != null ? ev('stated') : ev('none'))}
     ${row('Neighbourhood (2020)', LIVE[area(a).cls], ev('official'))}

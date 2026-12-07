@@ -1,28 +1,88 @@
 # Woon Match
 
-Amsterdam rental listings, with evidence for every fact. A proof of concept by Group 5, Information Organisation, University of Amsterdam (2026).
+**Amsterdam rental listings, with evidence for every fact.**
 
-The site shows 5,984 Kamernet adverts from July 2019 to March 2020. Every fact on an advert says where it comes from: the landlord's own field, a rule, a model, a hand label, official data, or "not specified in the advert".
+Live website: https://miraladil-netizen.github.io/woon-match/
 
-## Run it
+Woon Match is a proof of concept by Group 5 for the course Information Organisation (University of Amsterdam, 2026). It turns 5,984 rental adverts from Kamernet (July 2019 to March 2020) into the same set of facts, so that people can filter on what matters to them. Every fact on the site says where it comes from, and adverts that leave something out are shown separately instead of being hidden.
 
-It is a static site: HTML, CSS and JavaScript, with the data in `data/adverts.json`. No build step.
+## What you can do on the site
 
-- Online: GitHub Pages serves the repository's root.
-- On a laptop: open a terminal in this folder and run `python3 -m http.server 8000`, then go to http://localhost:8000. (Double-clicking `index.html` does not work, because browsers block loading the data file that way.) The map and the font need an internet connection; everything else works offline.
+- **Filter on facts that are usually buried in the advert text**, such as whether you can register at the address, who the home is for and how many people may live there.
+- **See which adverts don't say.** If an advert leaves out a fact you filtered on, you can still see it in its own list, after the matches.
+- **See where each fact comes from.** Each fact carries one of six source tags:
 
-## Where the data comes from
+  | Tag | Meaning |
+  |---|---|
+  | From the landlord | The landlord filled this in on Kamernet. |
+  | AI estimate | A computer model read the advert and made a best guess. |
+  | Worked out by us | Worked out from other facts in the advert. |
+  | Checked by our team | One of us read the advert and noted this. |
+  | Government data | Looked up by postcode in a government dataset. |
+  | Not in the advert | The advert does not say this. |
 
-`build/build_data.py` makes `data/adverts.json` and `data/terms.json` from the Woon Match package (6 December 2026):
+- **Look up Dutch renting terms** such as *kaal*, *borg* and *g/w/l*, linked from every advert.
+- **Check the neighbourhood** with the government's liveability rating (Leefbaarometer 2020) and its five parts.
+- **Compare the price** with what similar homes ask, as estimated by a model.
+- **Compare up to three adverts** and **preview an application** with a list of questions to ask the landlord. Nothing is sent.
+
+Three example users guide the design: Lina, an international student who needs to register; Sara, who wants a long-term room that is open to her; and Daniel, who is looking for a home for a couple.
+
+## Repository structure
+
+```
+index.html                  the page shell (header, footer, script and style links)
+assets/
+  css/style.css             all styles
+  js/app.js                 the whole website: filters, pages and routing
+  img/illustrations/        home page illustrations (AI-generated)
+  img/homes/                pictures shown on adverts (AI-generated, labelled as such on the site)
+data/
+  adverts.json              the 5,984 adverts as facts, with their sources
+  terms.json                Dutch renting terms with definitions and sources
+build/
+  build_data.py             makes the two data files from the Woon Match package
+.nojekyll                   tells GitHub Pages to serve the files as they are
+```
+
+The website is plain HTML, CSS and JavaScript. It has no build step and no server code.
+
+## Run it on your own computer
+
+Open a terminal in this folder and run:
+
+    python3 -m http.server 8000
+
+Then go to http://localhost:8000. Double-clicking `index.html` does not work, because browsers block loading the data files that way. The map and the font need an internet connection. Everything else works offline.
+
+## Rebuild the data
+
+`build/build_data.py` makes `data/adverts.json` and `data/terms.json` from the Woon Match package (version of 6 December 2026):
 
     pip install pandas openpyxl rdflib
     python3 build/build_data.py path/to/woonmatch_package data
 
-It reads the joined Kamernet and Leefbaarometer file, the location file, the hand labels (`400labels.xlsx`), the registration predictions, the expected-rent estimates, the rule output (`woonmatch-rules-output.ttl`) and the Dutch terms in `woonmatch-vocab.ttl`. Rebuild after any of those change.
+It reads these files from the package:
 
-## Sources
+| File in the package | Used for |
+|---|---|
+| `6_input_data/woonmatch_amsterdam_joined.csv` | the adverts joined with the Leefbaarometer |
+| `6_input_data/woonmatch_location_and_dates.csv` | map positions and dates |
+| `6_input_data/400labels.xlsx` | the hand labels |
+| `5_ml/predictions_registration.csv` | the registration predictions |
+| `5_ml/rent_estimates.csv` | what similar homes ask |
+| `2_data_as_rdf/woonmatch-rules-output.ttl` | facts worked out by the ontology rules |
+| `1_ontology/woonmatch-vocab.ttl` | the Dutch renting terms |
 
-- Adverts: [Netherlands Rent Properties](https://www.kaggle.com/datasets/juangesino/netherlands-rent-properties), Juan Gesino, CC BY 4.0 (a scrape of kamernet.nl).
-- Liveability: Leefbaarometer 2020, by 4-digit postcode; neighbourhood names from CBS.
-- Map: © OpenStreetMap contributors.
-- Illustrations and the nine advert pictures were made with AI tools for the prototype; the pictures are labelled "AI image, not a photo".
+Run it again after any of those files change.
+
+## Sources and licences
+
+- **Adverts:** [Netherlands Rent Properties](https://www.kaggle.com/datasets/juangesino/netherlands-rent-properties) by Juan Gesino, CC BY 4.0, scraped from kamernet.nl. These are old adverts and are no longer available.
+- **Liveability:** Leefbaarometer 2020, by 4-digit postcode. Neighbourhood names come from Statistics Netherlands (CBS).
+- **Map:** © OpenStreetMap contributors, shown with Leaflet.
+- **Images:** the illustrations and the nine home pictures were made with AI tools. Every home picture on the site is labelled as an AI image, not a photo of the home.
+
+## Team
+
+Group 5, Information Organisation, University of Amsterdam, 2026: Miral (ontology and website), Hana and Justin (hand labelling, data cleaning and joining), and Wilhem (machine learning).
