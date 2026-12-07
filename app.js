@@ -295,7 +295,7 @@ function card(a, unknown) {
       <div class="two">${cardFacts(a)}</div>
       <div>${rentTag(a)}</div>
       <div class="cfoot"><span class="small mute">${a.dep != null ? 'Deposit ' + eur(a.dep) : 'Deposit not stated'}</span><span class="price">${p}</span></div>
-      <div class="cbtn"><a class="btn sm" href="#/advert/${a.id}${pq()}">View details</a><a class="btn sm yellow" href="#/apply/${a.id}${pq()}">Preview</a></div>
+      <div class="cbtn"><a class="btn sm" href="#/advert/${a.id}${pq()}">View details</a></div>
     </div></article>`;
 }
 function pageArchive() {
