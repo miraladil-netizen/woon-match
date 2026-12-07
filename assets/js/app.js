@@ -69,6 +69,7 @@ function stayTxt(a) {
 const regTxt = r => r.v === 'possible' ? 'Possible' : r.v === 'not possible' ? 'Not possible' : 'Not mentioned';
 const regEv = r => r.ev === 'none' ? 'none' : r.ev;
 
+const LOWPRICE = 200; // a monthly price below this is almost certainly a typo in the advert; such adverts go last when sorting by cost
 /* ---------- filters ---------- */
 // test(advert, value) returns true (matches), false (conflicts) or null (the advert doesn't say)
 const FD = {
@@ -149,7 +150,7 @@ function run() {
     else if (r.s === 'unknown') out.unknown.push([a, r.unknown]);
     else out[r.s === 'hidden' ? 'hidden' : 'out']++;
   }
-  const s = F.sort || 'cost', key = s === 'size' ? a => -(a.m2 || 0) : s === '-cost' ? a => -cost(a) : a => cost(a);
+  const s = F.sort || 'cost', odd = a => cost(a) < LOWPRICE ? 1e6 : 0, key = s === 'size' ? a => -(a.m2 || 0) : s === '-cost' ? a => -cost(a) : a => cost(a) + odd(a);
   out.match.sort((x, y) => key(x) - key(y));
   out.unknown.sort((x, y) => key(x[0]) - key(y[0]));
   return out;
@@ -295,7 +296,7 @@ function photo(a) {
 function card(a, unknown) {
   const kitchen = a.kitchen ? (a.kitchen === 'own' ? 'Own kitchen' : 'Shared kitchen') : '';
   const facts = [a.m2 + ' m²', a.furn ? cap(FURN[a.furn].split(' (')[0]) : '', kitchen].filter(Boolean).join(' · ');
-  const p = a.total != null ? `${eur(a.total)} <small>/month, all in</small>` : `${eur(a.rent)} <small>/month rent</small>`;
+  const p = (a.total != null ? `${eur(a.total)} <small>/month, all in</small>` : `${eur(a.rent)} <small>/month rent</small>`) + (cost(a) < LOWPRICE ? '<small class="oddprice">This price looks like a typo in the advert</small>' : '');
   return `<article class="card" data-id="${a.id}">
     <div class="ph">${photo(a)}<div class="tags"><span class="tag ink">${esc(TYPE[a.t] || a.t)}</span><span class="tag">${a.stay === 'temporary' ? 'Temporary' : 'Long-term'}</span></div><span class="note">${picNote(pic(a))}</span></div>
     <div class="cb"><span class="loc">${esc(hoodShort(a))}, ${a.pc}</span><h3>${esc(title(a))}</h3><span class="facts">${esc(facts)}</span>
@@ -445,7 +446,7 @@ function pageAdvert(id) {
   const kb = kbTxt(a);
   const people = a.people != null ? esc(peopleTxt(a.people)) : a.occW ? `The description says “${esc(a.occW)}”. Check with the landlord.` : 'Not stated';
   const firstTerm = a.terms?.[0] || (a.reg.v ? 'Inschrijving' : a.furn ? cap(a.furn) : 'Borg');
-  const labelledBy = ['the landlord', 'our own checks', a.est ? 'an AI estimate' : '', a.reg.ev === 'hand' ? 'our team' : '', 'government data'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const labelledBy = ['the landlord', 'automatic extraction', a.est ? 'an AI estimate' : '', a.reg.ev === 'hand' ? 'our team’s hand checks' : '', 'government data'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
   app().innerHTML = `<div class="wrap" style="padding-bottom:64px">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${listLink(F.p ? {...PERSONAS[F.p].set, p: F.p} : {})}">Find a home</a> › <span>${esc(TYPES[a.t] || 'Homes')}</span> › <span>${esc(hoodShort(a))}</span> › <span>${a.pc}</span></nav>
   <div class="ahead"><div><div class="tags"><span class="tag ink">${esc(TYPE[a.t])}</span><span class="tag">${a.stay === 'temporary' ? 'Temporary' : 'Long-term'}</span>${a.reg.v ? `<span class="tag">Registration ${a.reg.v}</span>` : ''}</div>
