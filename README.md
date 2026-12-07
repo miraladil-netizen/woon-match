@@ -23,7 +23,7 @@ Woon Match is a proof of concept by Group 5 for the course Information Organisat
 
 - **Look up Dutch renting terms** such as *kaal*, *borg* and *g/w/l*, linked from every advert.
 - **Check the neighbourhood** with the government's liveability rating (Leefbaarometer 2020) and its five parts.
-- **Compare the price** with what similar homes ask, as estimated by a model.
+- **Compare the price** with what similar homes ask, as estimated by a machine-learning model.
 - **Compare up to three adverts** and **preview an application** with a list of questions to ask the landlord. Nothing is sent.
 
 Three example users guide the design: Lina, an international student who needs to register; Sara, who wants a long-term room that is open to her; and Daniel, who is looking for a home for a couple.
@@ -57,24 +57,29 @@ Then go to http://localhost:8000. Double-clicking `index.html` does not work, be
 
 ## Rebuild the data
 
-`build/build_data.py` makes `data/adverts.json` and `data/terms.json` from the Woon Match package (version of 6 December 2026):
+`build/build_data.py` makes `data/adverts.json` and `data/terms.json` from the Woon Match package (version of 6 December 2026) and the labels from the group's ML notebook (`woon_match_ml`):
 
     pip install pandas openpyxl rdflib
-    python3 build/build_data.py path/to/woonmatch_package data
+    python3 build/build_data.py path/to/woonmatch_package data path/to/woon_match_ml/outputs/labels_all_adverts.csv
 
-It reads these files from the package:
+It reads these files:
 
 | File in the package | Used for |
 |---|---|
 | `6_input_data/woonmatch_amsterdam_joined.csv` | the adverts joined with the Leefbaarometer |
 | `6_input_data/woonmatch_location_and_dates.csv` | map positions and dates |
-| `6_input_data/400labels.xlsx` | the hand labels |
-| `5_ml/predictions_registration.csv` | the registration predictions |
-| `5_ml/rent_estimates.csv` | what similar homes ask |
+| `woon_match_ml/outputs/labels_all_adverts.csv` | registration, places nearby and view for every advert: hand labels for 450 adverts, word rules for the rest |
+| `5_ml/rent_estimates.csv` | what similar homes ask (gradient boosting on the advert's facts and text) |
 | `2_data_as_rdf/woonmatch-rules-output.ttl` | facts worked out by the ontology rules |
 | `1_ontology/woonmatch-vocab.ttl` | the Dutch renting terms |
 
 Run it again after any of those files change.
+
+## How the labels were made
+
+The group hand-labelled 450 adverts for registration, places nearby, quiet surroundings and view. On those, simple word rules were compared with logistic regression and a random forest. The word rules scored best on all four labels (registration: accuracy 0.94, macro F1 0.90 on a held-out set), so the word rules label every other advert. The notebook and its results are in the group's `woon_match_ml` folder.
+
+What similar homes ask is estimated by a gradient-boosting model trained on the other landlords' adverts (typical error about €108 a month).
 
 ## Sources and licences
 

@@ -1,9 +1,10 @@
-"""Build the website's data files from the Woon Match package.
-Usage: python3 build_data.py PACKAGE_DIR OUT_DIR"""
+"""Build the website's data files from the Woon Match package and Wilhem's ML labels.
+Usage: python3 build_data.py PACKAGE_DIR OUT_DIR ML_LABELS_CSV
+ML_LABELS_CSV is outputs/labels_all_adverts.csv from the woon_match_ml notebook."""
 import sys, json, re, math
 import pandas as pd
 from rdflib import Graph, Namespace, URIRef
-P, OUT = sys.argv[1], sys.argv[2]
+P, OUT, MLCSV = sys.argv[1], sys.argv[2], sys.argv[3]
 WM = Namespace("https://example.org/woonmatch/ontology#")
 WMV = Namespace("https://example.org/woonmatch/vocab#")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
@@ -11,8 +12,7 @@ DCT = Namespace("http://purl.org/dc/terms/")
 
 J = pd.read_csv(f"{P}/6_input_data/woonmatch_amsterdam_joined.csv")
 LOC = pd.read_csv(f"{P}/6_input_data/woonmatch_location_and_dates.csv").set_index("id")
-LAB = pd.read_excel(f"{P}/6_input_data/400labels.xlsx").set_index("externalId")
-PRED = pd.read_csv(f"{P}/5_ml/predictions_registration.csv").set_index("id")
+ML = pd.read_csv(MLCSV, dtype=str).set_index("externalId")
 EST = pd.read_csv(f"{P}/5_ml/rent_estimates.csv").set_index("id")
 
 g = Graph(); g.parse(f"{P}/2_data_as_rdf/woonmatch-rules-output.ttl")
@@ -43,7 +43,24 @@ GEN = {"Female":"woman","Male":"man","Mixed":"mixed","Not important":"any"}
 PEOPLE = {"1 person":1,"2 persons":2,"3 persons":3,"4 persons":4,"5 persons":5,"> 5 persons":6}
 PETS = {"No":"no","Yes":"yes","By mutual agreement":"by agreement"}
 OCC = re.compile(r"(max(imaal|imum)?\.?\s*(2|twee|two)\s*(personen|persons|people|pers)|(2|twee|two)\s*(personen|persons|people)|\bcouples?\b|\bstel(len)?\b|samenwonend|for two|voor twee|single (person|tenant) only|1 person only|één persoon|1 persoon|alleen voor 1|only (one|1) person)", re.I)
-IMG = {"studio-1691507","room-1691267","apartment-1690524","apartment-1689923","room-1731811","room-1742761","room-1732518","room-1731817","room-1737097"}
+IMG = {"room-1691267":"room-1","room-1731811":"room-2","room-1742761":"room-3","room-1731817":"room-4","room-1737097":"room-5",
+       "studio-1691507":"studio-1","room-1732518":"studio-2","apartment-1690524":"apartment-1","apartment-1689923":"apartment-2"}
+
+# Word patterns from Wilhem's notebook (woon_match_ml.ipynb), used here only to show which words a label rests on
+REGISTRATION = r"\b(regist\w*|inschrij\w*|ingeschreven|bsn|brp)\b"
+AMENITIES = (r"\b(public transport|openbaar vervoer|metro\w*|tram\w*|bus|station|ferry|supermarkt?s?|supermarkets|"
+             r"albert heijn|shops?|shopping|stores?|winkels?|winkelcentrum|restaurants?|cafes?|bars|\w*markt|market|"
+             r"city cent(re|er)|centrum|cent(re|er) of|(?!car)\w*park|universit\w*|uva|vu|schools?|gym|hospital|"
+             r"schiphol|airport|a10|ring road|beach)\b")
+VIEW = r"\b(views?|uitzicht|overlooking|overlooks|zicht op|looks? out (on|over))\b"
+def cue(pattern, text, skip_fee=False):
+    t = (text or "").replace("’", "'").replace("´", "'")
+    for m in re.finditer(pattern, t, re.I):
+        if skip_fee and re.match(r"\W*(costs?|fees?|kosten)", t[m.end():], re.I): continue
+        return m.group(0)
+    return None
+REG = {"possible": "possible", "not_possible": "not possible", "not_mentioned": None}
+SRC = {"hand label": "hand", "word_rules": "inferred"}
 
 areas, ads = {}, []
 dims = ["physical_environment","nuisance_and_safety","social_cohesion","facilities","housing_stock"]
@@ -70,14 +87,15 @@ for r in J.itertuples(index=False):
     if i in LOC.index:
         l = LOC.loc[i]; a["lat"], a["lon"] = round(float(l.latitude), 5), round(float(l.longitude), 5)
         a["seen"] = [l.first_seen, l.last_seen]; a["postal"] = l.postal_code
-    if i in LAB.index:
-        h = LAB.loc[i]
-        a["reg"] = {"v": {1:"possible",2:"not possible"}.get(int(h.registration)), "ev": "hand"}
-        for c, k in (("amenities","nearby"),("view","view")):
-            if not pd.isna(h[c]): a[k] = bool(h[c] == 1)
-    elif i in PRED.index:
-        p = PRED.loc[i]
-        a["reg"] = {"v": p.predicted, "ev": "predicted", "p": float(p.confidence), "w": nz(p.words)} if p.shown else {"v": None, "ev": "none"}
+    if i in ML.index:
+        m = ML.loc[i]
+        v = REG[m.registration]
+        src = SRC[m.registration_source]
+        a["reg"] = {"v": v, "ev": "hand" if src == "hand" else "inferred" if v else "none",
+                    "w": cue(REGISTRATION, r["text"], True) if v and m.registration_source == "word_rules" else None}
+        for c, k, pat in (("amenities", "nearby", AMENITIES), ("view", "view", VIEW)):
+            if m[c] == "1":
+                a[k] = {"ev": SRC[m[c + "_source"]], "w": cue(pat, r["text"]) if m[c + "_source"] == "word_rules" else None}
     else:
         a["reg"] = {"v": None, "ev": "none"}
     if i in EST.index:
@@ -85,7 +103,7 @@ for r in J.itertuples(index=False):
     if a["people"] is None:
         m = OCC.search(r["text"] or "")
         if m: a["occW"] = m.group(0)
-    if i in IMG: a["img"] = f"img/{i}.jpg"
+    if i in IMG: a["img"] = f"assets/img/homes/{IMG[i]}.jpg"
     ads.append({k: v for k, v in a.items() if v is not None and v != [] and v != [None, None]})
 
 # Dutch terms with sources, straight from the vocabulary
