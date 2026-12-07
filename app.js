@@ -632,7 +632,6 @@ function route() {
   const view = parts[0] || '';
   F = {...q};
   if (view !== 'archive') { MAP = null; openMenu = null; }
-  $('#notice').classList.toggle('ink', view === '');
   $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === view || (a.dataset.nav === 'archive' && ['archive', 'advert', 'apply', 'sent', 'filters'].includes(view))));
   $$('[data-nav][aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   app().onchange = null; app().onclick = null;
