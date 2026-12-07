@@ -17,7 +17,7 @@ let ADS = [], AREAS = {}, TERMS = [], BYID = {};
 const EV = {
   stated:   ['From the landlord', 'The landlord filled this in on Kamernet.'],
   predicted:['AI estimate', 'A computer model read the advert and made a best guess.'],
-  inferred: ['Worked out by us', 'We worked this out from other facts in the advert.'],
+  inferred: ['Auto-extracted', 'Our code took this from the advert automatically. No one checked it by hand.'],
   hand:     ['Checked by our team', 'One of us read the advert and noted this.'],
   none:     ['Not in the advert', 'The advert does not say this.'],
   official: ['Government data', 'Looked up by postcode in a government dataset.'],
@@ -626,7 +626,7 @@ function pageLabels() {
   const L = [
     ['From the landlord', 'The landlord filled this in on Kamernet.', 'Rent, size, furnishing, pets, dates, who the home is for, own or shared kitchen and bathroom.'],
     ['AI estimate', 'A computer model read the advert and made a best guess.', `What similar homes ask (${c(a => a.est)} adverts). A machine-learning model (gradient boosting) learned it from the facts and text of other landlords’ adverts. Estimates can be wrong: check the costs with the landlord.`],
-    ['Worked out by us', 'We worked this out from the advert’s fields or by looking for key words in the description.', `Registration (${c(a => a.reg.ev === 'inferred')} adverts), places nearby (${c(a => a.nearby?.ev === 'inferred')}) and a view (${c(a => a.view?.ev === 'inferred')}) found by key words. Total monthly cost (${c(a => a.total != null)} adverts), open to students, open to internationals (${c(a => a.intl != null)} adverts say so in words), own kitchen and bathroom, length of stay. “Kaal” means no floors or curtains.`],
+    ['Auto-extracted', 'Our code took this from the advert automatically: by spotting key words in the description, or by calculating from the landlord’s fields. No one checked it by hand.', `Registration (${c(a => a.reg.ev === 'inferred')} adverts), places nearby (${c(a => a.nearby?.ev === 'inferred')}) and a view (${c(a => a.view?.ev === 'inferred')}) found by key words. Total monthly cost (${c(a => a.total != null)} adverts), open to students, open to internationals (${c(a => a.intl != null)} adverts say so in words), own kitchen and bathroom, length of stay. “Kaal” means no floors or curtains.`],
     ['Not in the advert', 'The advert does not say this.', 'The landlord may still mention it in the text, so read the full advert. Tick “Also show adverts that don’t say” to see these adverts.'],
     ['Checked by our team', 'One of us read the advert and noted this.', `Registration, places nearby and view, on 450 adverts (${c(a => a.reg.ev === 'hand')} of them are on this site). We used them to test the key words against two machine-learning models; the key words did best for all four labels.`],
     ['Government data', 'Looked up by postcode in a government dataset.', `Liveability class and breakdown from the Leefbaarometer 2020 for ${Object.keys(AREAS).length} postcode areas, neighbourhood names from CBS.`],

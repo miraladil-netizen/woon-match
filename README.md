@@ -16,7 +16,7 @@ Woon Match is a proof of concept by Group 5 for the course Information Organisat
   |---|---|
   | From the landlord | The landlord filled this in on Kamernet. |
   | AI estimate | A computer model read the advert and made a best guess. |
-  | Worked out by us | Worked out from other facts in the advert. |
+  | Auto-extracted | Our code took this from the advert automatically (key words in the description, or a calculation from the landlord's fields). No one checked it by hand. |
   | Checked by our team | One of us read the advert and noted this. |
   | Government data | Looked up by postcode in a government dataset. |
   | Not in the advert | The advert does not say this. |
