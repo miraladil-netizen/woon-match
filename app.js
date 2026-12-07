@@ -22,7 +22,15 @@ const EV = {
   none:     ['Not in the advert', 'The advert does not say this.'],
   official: ['Government data', 'Looked up by postcode in a government dataset.'],
 };
-const ev = (k, text) => `<span class="ev ev-${k}"><i></i>${esc(text || EV[k][0])}</span>`;
+const EVI = {
+  stated: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  predicted: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M12 8.5 13.2 10.8 15.5 12l-2.3 1.2L12 15.5l-1.2-2.3L8.5 12l2.3-1.2Z"/>',
+  inferred: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+  hand: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.5 5.5-5.5 1.3 0 2.4.4 3.3 1.2"/><path d="m14.5 17.5 2 2 4-4.5"/>',
+  official: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 20.5h18"/>',
+  none: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8v.2"/>',
+};
+const ev = (k, text) => `<span class="ev ev-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${EVI[k]}</svg>${esc(text || EV[k][0])}</span>`;
 
 /* ---------- facts ---------- */
 const TYPE = {room: 'Room', studio: 'Studio', apartment: 'Apartment', 'anti-squat': 'Anti-squat home', 'student residence': 'Student residence'};
@@ -30,7 +38,7 @@ const TYPES = {room: 'Rooms', studio: 'Studios', apartment: 'Apartments', apst: 
 const FURN = {kaal: 'Kaal (bare)', gestoffeerd: 'Gestoffeerd (floors, curtains)', gemeubileerd: 'Gemeubileerd (furnished)'};
 const LIVE = ['', 'Very insufficient', 'Clearly insufficient', 'Insufficient', 'Weak', 'Sufficient', 'Amply sufficient', 'Good', 'Very good', 'Excellent'];
 const BLUES = ['', '#e9eef3', '#d3dee9', '#bccddf', '#a5bcd4', '#8fabc5', '#7799b6', '#5f84a5', '#456c91', '#1d4a73'];
-const DIMS = [['housing_stock', 'Housing in the area'], ['physical_environment', 'Green space and surroundings'], ['facilities', 'Shops and services nearby'], ['social_cohesion', 'How close-knit the neighbours are'], ['nuisance_and_safety', 'Nuisance and safety']];
+const DIMS = [['housing_stock', 'Housing in the neighbourhood'], ['physical_environment', 'Green space and surroundings'], ['facilities', 'Shops and services nearby'], ['social_cohesion', 'How close-knit the neighbours are'], ['nuisance_and_safety', 'Nuisance and safety']];
 const cost = a => a.total ?? a.rent;
 const title = a => `${TYPE[a.t] || 'Home'} of ${a.m2} m²`;
 const area = a => AREAS[a.pc] || {};
@@ -77,7 +85,7 @@ const FD = {
   furn: {name: 'Furnishing', ev: 'stated', unk: 'the furnishing', opts: Object.entries(FURN), test: (a, v) => a.furn == null ? null : a.furn === v},
   people: {name: 'People moving in', ev: 'stated', unk: 'how many people', opts: [['1', 'One'], ['2', 'Two'], ['3', 'Three or more']],
     test: (a, v) => a.people == null ? null : a.people >= +v},
-  live: {name: 'Area rating', long: 'How liveable the area is (government rating, 2020)', ev: 'official', desc: 'The Dutch government’s liveability rating for the postcode area in 2020. It does not promise the area is safe.',
+  live: {name: 'Neighbourhood rating', long: 'How liveable the neighbourhood is (government rating, 2020)', ev: 'official', desc: 'The Dutch government’s liveability rating for the neighbourhood (by postcode) in 2020. It does not promise the neighbourhood is safe.',
     opts: [['5', 'Sufficient or above'], ['6', 'Amply sufficient or above'], ['7', 'Good or above'], ['8', 'Very good or above'], ['9', 'Excellent']], test: (a, v) => (area(a).cls || 0) >= +v},
   kb: {name: 'Kitchen and bathroom', ev: 'inferred', unk: 'whether the kitchen and bathroom are shared', opts: [['kitchen', 'Own kitchen'], ['bath', 'Own bathroom'], ['both', 'Own kitchen and bathroom']],
     test: (a, v) => {
@@ -106,7 +114,7 @@ const SORT = [['cost', 'Lowest total cost'], ['-cost', 'Highest total cost'], ['
 const DEFAULT_BAR = ['budget', 'type', 'reg', 'stay', 'intl', 'furn'];
 const GROUPS = [
   ['Cost', ['budget', 'dep', 'rentvs']], ['Home', ['type', 'size', 'furn', 'kb', 'energy']], ['Contract', ['reg', 'stay', 'from']],
-  ['Who it’s for', ['intl', 'students', 'gender', 'age', 'status', 'people', 'pets']], ['Household', ['mates', 'matesG', 'lang']], ['Area and surroundings', ['live', 'nearby', 'view']],
+  ['Who it’s for', ['intl', 'students', 'gender', 'age', 'status', 'people', 'pets']], ['Household', ['mates', 'matesG', 'lang']], ['Neighbourhood and surroundings', ['live', 'nearby', 'view']],
 ];
 const PERSONAS = {
   lina: {name: 'Lina', tag: 'Lina · registration', who: 'an international student here for one year', set: {type: 'room', budget: '900', reg: 'possible', keep: 'reg'}, bar: ['budget', 'type', 'reg', 'stay', 'intl', 'furn']},
@@ -189,8 +197,8 @@ function pageHome() {
     ['Missing facts stay visible', 'If an advert doesn’t say, we tell you, and you can still see it.', ev('none'), 'silent'],
     ['Every fact says where it comes from', 'The landlord, our team, an AI estimate or government data.', ev('stated'), 'source'],
     ['Dutch renting terms explained', 'Tap a word like “kaal” or “borg” to see what it means.', ev('inferred'), 'terms'],
-    ['How liveable the area is', 'The government’s rating for the area, and what it is made of.', ev('official'), 'area'],
-    ['What similar homes cost', 'An estimate for homes of the same type, size and area.', ev('predicted'), 'similar'],
+    ['How liveable the neighbourhood is', 'The government’s rating for the neighbourhood, and what it is made of.', ev('official'), 'area'],
+    ['What similar homes cost', 'An estimate for homes of the same type, size and neighbourhood.', ev('predicted'), 'similar'],
   ];
   app().innerHTML = `
   <section class="hero"><div class="wrap">
@@ -200,13 +208,13 @@ function pageHome() {
     </div><img src="img/hero.png" alt="Canal houses, one window under a magnifying glass"></div>
     <form class="searchrow" id="homesearch" role="search">
       <label class="sr" for="hq">Search rental listings</label>
-      <input id="hq" type="search" placeholder="Postcode, area or a word from the advert">
+      <input id="hq" type="search" placeholder="Postcode, neighbourhood or a word from the advert">
       <button class="btn yellow">Search listings</button><a class="btn" href="#/filters">All filters</a>
     </form>
     <p style="font-weight:600">Or start from a common search</p>
     <div class="starts">
       ${start('lina', 'lina', 'A room where I can register', 'Registration sits in the advert text. We read it and make it a filter.')}
-      ${start('sara', 'sara', 'A long-term room that is open to me', 'Say who you are and how long you want to stay, then check the area.')}
+      ${start('sara', 'sara', 'A long-term room that is open to me', 'Say who you are and how long you want to stay, then check the neighbourhood.')}
       ${start('daniel', 'daniel', 'A home for a couple', 'Keep the adverts that don’t say how many people, and see what similar homes ask.')}
     </div>
   </div></section>
@@ -253,7 +261,7 @@ function autoTitle() {
   if (F.reg === 'possible') t += ' where you can register';
   if (F.reg === 'not possible') t += ' without registration';
   if (F.stay === 'long-term') t = 'Long-term ' + t[0].toLowerCase() + t.slice(1);
-  if (F.live) t += ' in a ' + LIVE[F.live].toLowerCase() + ' area or better';
+  if (F.live) t += ' in a ' + LIVE[F.live].toLowerCase() + ' neighbourhood or better';
   if (F.budget) t += ' under ' + eur(F.budget);
   return t;
 }
@@ -262,15 +270,15 @@ function cardFacts(a) {
   const add = (k, v, e) => out.push(`<div>${esc(k)}${v}<div class="mute">${e}</div></div>`);
   const ks = activeKeys();
   if (ks.includes('people') || F.p === 'daniel') {
-    if (a.people != null) add('', esc(a.people === 1 ? 'For 1 person' : `For ${a.people >= 6 ? 'more than 5' : a.people} people`), EV.stated[0]);
+    if (a.people != null) add('', esc(a.people === 1 ? 'For 1 person' : `For ${a.people >= 6 ? 'more than 5' : a.people} people`), ev('stated'));
     else if (a.occW) add('', `Text: “${esc(a.occW)}”; confirm`, 'Ask the landlord');
-    else add('People: ', 'not specified', EV.none[0]);
+    else add('People: ', 'not specified', ev('none'));
   }
-  if (ks.includes('reg') || F.p === 'lina' || !ks.length) add('Registration: ', regTxt(a.reg).toLowerCase(), a.reg.ev === 'none' ? EV.none[0] : EV[a.reg.ev][0]);
-  if (ks.includes('gender') || ks.includes('age') || ks.includes('status') || F.p === 'sara') add('', esc(whoFor(a)), EV.stated[0]);
-  if (ks.includes('intl')) add('Internationals: ', a.intl == null ? 'not mentioned' : a.intl ? 'welcome' : 'not welcome', a.intl == null ? EV.none[0] : EV.inferred[0]);
-  if (ks.includes('live') || F.p === 'sara') add('Area: ', LIVE[area(a).cls].toLowerCase(), EV.official[0]);
-  if (a.est) add('Similar homes: ', `${eur(a.est[0])} to ${eur(a.est[1])}`, EV.predicted[0]);
+  if (ks.includes('reg') || F.p === 'lina' || !ks.length) add('Registration: ', regTxt(a.reg).toLowerCase(), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev));
+  if (ks.includes('gender') || ks.includes('age') || ks.includes('status') || F.p === 'sara') add('', esc(whoFor(a)), ev('stated'));
+  if (ks.includes('intl')) add('Internationals: ', a.intl == null ? 'not mentioned' : a.intl ? 'welcome' : 'not welcome', a.intl == null ? ev('none') : ev('inferred'));
+  if (ks.includes('live') || F.p === 'sara') add('Neighbourhood: ', LIVE[area(a).cls].toLowerCase(), ev('official'));
+  if (a.est) add('Similar homes: ', `${eur(a.est[0])} to ${eur(a.est[1])}`, ev('predicted'));
   return out.slice(0, 4).join('');
 }
 const POOL = {room: ['room-1691267', 'room-1731811', 'room-1742761', 'room-1731817', 'room-1737097'], studio: ['studio-1691507', 'room-1732518'], apartment: ['apartment-1690524', 'apartment-1689923']};
@@ -291,7 +299,7 @@ function card(a, unknown) {
   return `<article class="card" data-id="${a.id}">
     <div class="ph">${photo(a)}<div class="tags"><span class="tag ink">${esc(TYPE[a.t] || a.t)}</span><span class="tag">${a.stay === 'temporary' ? 'Temporary' : 'Long-term'}</span></div><span class="note">${picNote(pic(a))}</span></div>
     <div class="cb"><span class="loc">${esc(hoodShort(a))}, ${a.pc}</span><h3>${esc(title(a))}</h3><span class="facts">${esc(facts)}</span>
-      ${unknown ? `<span class="small"><span class="ev ev-none"><i></i>Doesn’t say ${esc(unknown.map(k => FD[k].unk.replace(/ \(.*/, '')).join(', '))}</span></span>` : ''}
+      ${unknown ? `<span class="small"><span class="ev ev-none"><svg viewBox="0 0 24 24" aria-hidden="true">${EVI.none}</svg>Doesn’t say ${esc(unknown.map(k => FD[k].unk.replace(/ \(.*/, '')).join(', '))}</span></span>` : ''}
       <div class="two">${cardFacts(a)}</div>
       <div>${rentTag(a)}</div>
       <div class="cfoot"><span class="small mute">${a.dep != null ? 'Deposit ' + eur(a.dep) : 'Deposit not stated'}</span><span class="price">${p}</span></div>
@@ -302,14 +310,14 @@ function pageArchive() {
   app().innerHTML = `
   <section class="searchzone"><div class="wrap">
     <label class="h" for="aq">Search rental listings</label>
-    <div class="searchbox">${icon.search}<input id="aq" type="search" placeholder="Postcode, area or a word from the advert" value="${esc(F.q || '')}"></div>
+    <div class="searchbox">${icon.search}<input id="aq" type="search" placeholder="Postcode, neighbourhood or a word from the advert" value="${esc(F.q || '')}"></div>
     <div class="bar" id="bar"></div>
     <div class="keeps" id="keeps"></div>
   </div></section>
   <div class="wrap results">
     <div id="res"></div>
     <aside class="side"><div style="position:relative"><div id="map" role="region" aria-label="Map of the adverts shown"></div><div class="mapnote"><b>Monthly cost · € /month</b><br>Pins mark the homes shown on the left, where Kamernet placed them.</div></div>
-      <h3 style="margin-top:16px;font-weight:500">Area overview</h3><p class="small mute" style="margin-top:6px">Each advert page shows the government’s liveability rating for its area (Leefbaarometer 2020). The map does not show it.</p></aside>
+      <h3 style="margin-top:16px;font-weight:500">Neighbourhoods</h3><p class="small mute" style="margin-top:6px">Each advert page shows the government’s liveability rating for its neighbourhood (Leefbaarometer 2020). The map does not show it.</p></aside>
   </div>`;
   let t; $('#aq').oninput = e => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value; refresh(true); }, 200); };
   initMap(); refresh();
@@ -455,7 +463,7 @@ function pageAdvert(id) {
         <p class="small mute" style="margin-top:8px">This is a demo. Previewing an application sends nothing to the landlord.</p></div>
     </div>
   </div>
-  <nav class="tabs" aria-label="On this page"><a href="#costs" data-jump>Costs</a><a href="#highlights" data-jump>Highlights</a><a href="#who" data-jump>Who it’s for</a><a href="#words" data-jump>Landlord’s description</a><a href="#area" data-jump>Area</a><a href="#this-advert" data-jump>This advert</a></nav>
+  <nav class="tabs" aria-label="On this page"><a href="#costs" data-jump>Costs</a><a href="#highlights" data-jump>Highlights</a><a href="#who" data-jump>Who it’s for</a><a href="#words" data-jump>Landlord’s description</a><a href="#area" data-jump>Neighbourhood</a><a href="#this-advert" data-jump>This advert</a></nav>
   <div class="agrid" style="margin-top:8px">
   <div>
     <section class="blk" id="costs"><h2>Costs</h2>
@@ -489,10 +497,10 @@ function pageAdvert(id) {
       <p class="small mute" style="margin-top:12px">The landlord’s own text. <span class="q">Red words</span> are the words we used for the facts above. Dotted words are Dutch renting terms: tap one to see what it means.</p></section>
   </div>
   <div class="stack" style="position:sticky;top:96px">
-    <div class="box" id="area"><h3>Area</h3>
-      <div class="kv"><span>Postcode area</span><span>${a.pc}</span></div>
+    <div class="box" id="area"><h3>Neighbourhood</h3>
+      <div class="kv"><span>Postcode</span><span>${a.pc}</span></div>
       <div class="kv"><span>Neighbourhood</span><span>${esc(hood(a))}</span></div>
-      <div class="kv"><span>Area rating (2020)</span><span>${LIVE[ar.cls]}</span></div>
+      <div class="kv"><span>Neighbourhood rating (2020)</span><span>${LIVE[ar.cls]}</span></div>
       <div class="scale" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i style="--c:${BLUES[i]}" class="${i === ar.cls ? 'on' : ''}"></i>`).join('')}</div>
       <div class="scalelab"><span>Very insufficient</span><span>${LIVE[ar.cls]}: ${ar.cls} of 9</span><span>Excellent</span></div>
       <div class="kv" style="margin-top:8px"><span>Compared with the Dutch average</span><span>${cap(ar.vs)}</span></div>
@@ -566,15 +574,15 @@ function pageSent(id) {
 function pageCompare() {
   const list = CMP.get().map(id => BYID[id]).filter(Boolean);
   const row = (k, v, s) => `<div class="row"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  app().innerHTML = `<div class="wrap page"><h1>Compare listings</h1><p style="margin:16px 0 28px">Compare known facts and unanswered questions side by side. Sources describe origin, not certainty. These are historical adverts, not available offers.</p>
+  app().innerHTML = `<div class="wrap page"><h1>Compare listings</h1><p style="margin:16px 0 28px">See the facts and the open questions side by side, with where each fact comes from.</p>
   ${!list.length ? `<div class="empty-state"><h2>Nothing to compare yet</h2><p class="mute">Open an advert and choose “Add to compare”. You can compare up to three.</p><a class="btn yellow" href="#/listings">Go to rental listings</a></div>` : `<div class="cmp">${list.map(a => `<div class="cmpcard"><p class="small" style="font-weight:600">Selected for comparison</p><h2 style="font-weight:500;margin:14px 0">${esc(title(a))}</h2><p class="mute" style="margin-bottom:14px">${esc(hoodShort(a))}, postcode ${a.pc}${kbTxt(a) ? ' · ' + esc(kbTxt(a)) : ''}</p>
-    ${row('Monthly total', a.total != null ? `${eur(a.total)}${a.util ? ' · utilities included' : ''}` : `${eur(a.rent)} rent; extras not stated`, a.total != null ? EV.inferred[0] : EV.none[0])}
-    ${row('Similar homes ask', a.est ? `${eur(a.est[0])} to ${eur(a.est[1])}` : 'No estimate', a.est ? RENTTAG[a.est[2]] + ' · ' + EV.predicted[0] : '')}
-    ${row('Registration', regTxt(a.reg), a.reg.ev === 'none' ? EV.none[0] : EV[a.reg.ev][0])}
-    ${row('Who it’s for', esc(cap((a.people ? peopleTxt(a.people) + ', ' : '') + whoFor(a).toLowerCase())), EV.stated[0])}
-    ${row('Length of stay', esc(stayTxt(a)), EV.inferred[0])}
-    ${row('Deposit', a.dep != null ? eur(a.dep) : 'Not stated', a.dep != null ? EV.stated[0] : EV.none[0])}
-    ${row('Area (2020)', LIVE[area(a).cls], EV.official[0])}
+    ${row('Monthly total', a.total != null ? `${eur(a.total)}${a.util ? ' · utilities included' : ''}` : `${eur(a.rent)} rent; extras not stated`, a.total != null ? ev('inferred') : ev('none'))}
+    ${row('Similar homes ask', a.est ? `${eur(a.est[0])} to ${eur(a.est[1])}` : 'No estimate', a.est ? RENTTAG[a.est[2]] + ' · ' + ev('predicted') : '')}
+    ${row('Registration', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev))}
+    ${row('Who it’s for', esc(cap((a.people ? peopleTxt(a.people) + ', ' : '') + whoFor(a).toLowerCase())), ev('stated'))}
+    ${row('Length of stay', esc(stayTxt(a)), ev('inferred'))}
+    ${row('Deposit', a.dep != null ? eur(a.dep) : 'Not stated', a.dep != null ? ev('stated') : ev('none'))}
+    ${row('Neighbourhood (2020)', LIVE[area(a).cls], ev('official'))}
     <div class="stack" style="margin-top:14px"><a class="btn block" href="#/advert/${a.id}">Read original advert</a><button class="btn block" data-rm="${a.id}">Remove from comparison</button></div></div>`).join('')}</div>
     <div class="stack" style="margin-top:20px"><button class="btn block" id="clr">Clear comparison</button><a class="btn block" href="#/listings">Back to rental listings</a></div>`}</div>`;
   app().onclick = e => { const r = e.target.closest('[data-rm]'); if (r) { CMP.set(CMP.get().filter(x => x !== r.dataset.rm)); pageCompare(); } if (e.target.id === 'clr') { CMP.set([]); pageCompare(); } };
@@ -631,7 +639,7 @@ function pageLabels() {
   <div class="box" style="margin-top:16px"><h3>A label, in context</h3><div class="lgrid" style="margin-top:8px"><div style="background:none;padding:0"><span class="small mute">WORDS IN THE ADVERT</span><p style="font-size:18px;font-weight:500">“${esc(exq)}”</p></div>
     <div style="background:none;padding:0"><span class="small mute">LABEL SHOWN ON THE SITE</span><p class="small">Registration ${esc(ex.reg.v)}<br>${ev('predicted', 'AI estimate from the advert text')}</p><a class="small" href="#/advert/${ex.id}">Open this advert →</a></div></div></div>
   <h2 style="margin:32px 0 16px;font-weight:500">From advert to label</h2>
-  <div class="steps">${[['01', `${fmtN(ADS.length)} adverts`, 'Kamernet, July 2019 to March 2020, duplicates removed'], ['02', 'Hand labels', '400 adverts labelled by hand for registration, nearby facilities and view'], ['03', 'Rules and AI', 'A list of key words finds registration best. An AI model estimates what similar homes cost'], ['04', 'One shared structure', 'Every advert is stored the same way: the home, its terms, its area and where each fact comes from'], ['05', 'This site', 'Every fact shown with its evidence']].map(s => `<div><b class="n">${s[0]}</b><b>${s[1]}</b><p class="small mute">${s[2]}</p></div>`).join('')}</div>
+  <div class="steps">${[['01', `${fmtN(ADS.length)} adverts`, 'Kamernet, July 2019 to March 2020, duplicates removed'], ['02', 'Hand labels', '400 adverts labelled by hand for registration, nearby facilities and view'], ['03', 'Rules and AI', 'A list of key words finds registration best. An AI model estimates what similar homes cost'], ['04', 'One shared structure', 'Every advert is stored the same way: the home, its terms, its neighbourhood and where each fact comes from'], ['05', 'This site', 'Every fact shown with its evidence']].map(s => `<div><b class="n">${s[0]}</b><b>${s[1]}</b><p class="small mute">${s[2]}</p></div>`).join('')}</div>
   <h2 style="margin:32px 0 16px;font-weight:500">Data sources</h2>
   <div class="lgrid"><div><h3>Netherlands Rent Properties</h3><p class="small mute">A scrape of kamernet.nl published on Kaggle by Juan Gesino, CC BY 4.0. Rooms dominate; one platform only.</p><a class="small" href="https://www.kaggle.com/datasets/juangesino/netherlands-rent-properties" target="_blank" rel="noopener">Open dataset and licence ↗</a></div>
   <div><h3>Leefbaarometer 2020</h3><p class="small mute">The government’s liveability score. We show its official class and five-part breakdown, looked up by 4-digit postcode. Neighbourhood names come from CBS.</p><a class="small" href="https://www.leefbaarometer.nl" target="_blank" rel="noopener">Open the Leefbaarometer ↗</a></div></div></div>`;
