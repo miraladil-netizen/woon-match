@@ -1,6 +1,6 @@
 # Woon Match
 
-Amsterdam's rental archive, with evidence for every fact. A proof of concept by Group 5, Information Organisation, University of Amsterdam (2026).
+Amsterdam rental listings, with evidence for every fact. A proof of concept by Group 5, Information Organisation, University of Amsterdam (2026).
 
 The site shows 5,984 Kamernet adverts from July 2019 to March 2020. Every fact on an advert says where it comes from: the landlord's own field, a rule, a model, a hand label, official data, or "not specified in the advert".
 
