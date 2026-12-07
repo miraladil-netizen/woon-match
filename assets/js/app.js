@@ -16,7 +16,7 @@ let ADS = [], AREAS = {}, TERMS = [], BYID = {};
 /* ---------- evidence ---------- */
 const EV = {
   stated:   ['From the landlord', 'The landlord filled this in on Kamernet.'],
-  predicted:['AI estimate', 'A computer model read the advert and made a best guess.'],
+  predicted:['AI estimate', 'A machine-learning model estimated this from other adverts.'],
   inferred: ['Auto-extracted', 'Our code took this from the advert automatically. No one checked it by hand.'],
   hand:     ['Checked by our team', 'One of us read the advert and noted this.'],
   none:     ['Not in the advert', 'The advert does not say this.'],
@@ -458,7 +458,7 @@ function pageAdvert(id) {
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="addcmp">${inCmp ? 'Remove from compare' : 'Add to compare'}</button></div>
       <div class="box" id="this-advert"><h3>This advert</h3>
         <div class="kv"><span>Source</span><span>Kamernet</span></div><div class="kv"><span>Advert number</span><span>${a.id}</span></div>
-        <div class="kv"><span>Online</span><span>${a.seen ? `${fdate(a.seen[0])} to ${fdate(a.seen[1])}, now offline` : '2019–2020, now offline'}</span></div>
+        <div class="kv"><span>Online</span><span>${a.seen ? `${fdate(a.seen[0])} to ${fdate(a.seen[1])}` : '2019–2020'}</span></div>
         <div class="kv"><span>Facts come from</span><span>${esc(labelledBy)}</span></div>
         <p class="small mute" style="margin-top:8px">This is a demo. Previewing an application sends nothing to the landlord.</p></div>
     </div>
@@ -612,7 +612,7 @@ function pageTerms(q) {
   app().innerHTML = `<div class="wrap page"><h1>Dutch renting terms, in plain English</h1><p class="mute" style="margin:14px 0 18px">Adverts assume you know how renting works here. Every term below is also explained where it appears in an advert.</p>
     <label class="small" for="tq" style="font-weight:600;display:block;margin-bottom:6px">Search renting terms</label><div class="searchbox">${icon.search}<input id="tq" type="search" placeholder="Search a term, e.g. kaal"></div>
     <div class="chips">${['', ...TG].map(g => `<button class="chipbtn" data-g="${g}">${g || 'All'}</button>`).join('')}</div>
-    <div class="draftnote"><b>WHERE THESE COME FROM</b><p style="margin-top:6px">Each definition links to its source and says when we checked it. Contract guidance links to current government rules; it does not change the terms of these historical adverts.</p></div>
+    <div class="draftnote"><b>WHERE THESE COME FROM</b><p style="margin-top:6px">Each definition links to its source and says when we checked it. Contract guidance links to current government rules; it does not change the terms of these 2019–2020 adverts.</p></div>
     <div id="tlist"></div></div>`;
   $('#tq').oninput = e => { search = e.target.value; draw(); };
   app().onclick = e => { const b = e.target.closest('.chipbtn'); if (b) { grp = b.dataset.g; draw(); } };
@@ -625,11 +625,11 @@ function pageLabels() {
   const c = f => fmtN(ADS.filter(f).length);
   const L = [
     ['From the landlord', 'The landlord filled this in on Kamernet.', 'Rent, size, furnishing, pets, dates, who the home is for, own or shared kitchen and bathroom.'],
-    ['AI estimate', 'A computer model read the advert and made a best guess.', `What similar homes ask (${c(a => a.est)} adverts). A machine-learning model (gradient boosting) learned it from the facts and text of other landlords’ adverts. Estimates can be wrong: check the costs with the landlord.`],
+    ['AI estimate', 'A machine-learning model estimated this from other adverts.', `What similar homes ask (${c(a => a.est)} adverts). A machine-learning model (gradient boosting) learned it from the facts and text of other landlords’ adverts. Estimates can be wrong: check the costs with the landlord.`],
     ['Auto-extracted', 'Our code took this from the advert automatically: by spotting key words in the description, or by calculating from the landlord’s fields. No one checked it by hand.', `Registration (${c(a => a.reg.ev === 'inferred')} adverts), places nearby (${c(a => a.nearby?.ev === 'inferred')}) and a view (${c(a => a.view?.ev === 'inferred')}) found by key words. Total monthly cost (${c(a => a.total != null)} adverts), open to students, open to internationals (${c(a => a.intl != null)} adverts say so in words), own kitchen and bathroom, length of stay. “Kaal” means no floors or curtains.`],
     ['Not in the advert', 'The advert does not say this.', 'The landlord may still mention it in the text, so read the full advert. Tick “Also show adverts that don’t say” to see these adverts.'],
     ['Checked by our team', 'One of us read the advert and noted this.', `Registration, places nearby and view, on 450 adverts (${c(a => a.reg.ev === 'hand')} of them are on this site). We used them to test the key words against two machine-learning models; the key words did best for all four labels.`],
-    ['Government data', 'Looked up by postcode in a government dataset.', `Liveability class and breakdown from the Leefbaarometer 2020 for ${Object.keys(AREAS).length} postcode areas, neighbourhood names from CBS.`],
+    ['Government data', 'Looked up by postcode in a government dataset.', `Neighbourhood rating and its five parts from the Leefbaarometer 2020 for ${Object.keys(AREAS).length} postcode areas, neighbourhood names from CBS.`],
   ];
   const ex = ADS.find(a => a.id === 'room-1691596') || ADS.find(a => a.reg.ev === 'inferred' && a.reg.v === 'possible');
   const exq = quotes(ex)[0] || '';
