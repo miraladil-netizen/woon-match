@@ -288,16 +288,27 @@ function pic(a) {
   return {src: `assets/img/homes/${pool[h % pool.length]}.jpg`, own: false};
 }
 const picNote = p => p.own ? 'AI image, not a photo' : 'AI image of a similar home';
-function photo(a) {
+// The advert's own photo loads from Kamernet when the link still works; otherwise the AI picture is shown (see the error listener below).
+const KN = 'https://resources.kamernet.nl/image/';
+function photo(a, big) {
   const p = pic(a);
-  return `<img src="${p.src}" alt="${p.own ? 'AI-generated picture based on this advert' : 'AI-generated picture of a similar home, not this one'}" loading="lazy">`;
+  const aiAlt = p.own ? 'AI-generated picture based on this advert' : 'AI-generated picture of a similar home, not this one';
+  const aiNote = big ? (p.own ? 'AI image made from this advert, not a photo' : 'AI image of a similar home, not a photo of this one') : picNote(p);
+  if (a.photo) return `<img src="${KN}${esc(a.photo)}" alt="Photo from the original advert" referrerpolicy="no-referrer" loading="lazy" data-fb="${p.src}" data-fbalt="${aiAlt}" data-fbnote="${aiNote}"><span class="note">Photo from the advert</span>`;
+  return `<img src="${p.src}" alt="${aiAlt}" loading="lazy"><span class="note">${aiNote}</span>`;
 }
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.fb) return;
+  img.src = img.dataset.fb; img.alt = img.dataset.fbalt; delete img.dataset.fb;
+  const note = img.parentElement.querySelector('.note'); if (note) note.textContent = img.dataset.fbnote;
+}, true);
 function card(a, unknown) {
   const kitchen = a.kitchen ? (a.kitchen === 'own' ? 'Own kitchen' : 'Shared kitchen') : '';
   const facts = [a.m2 + ' m²', a.furn ? cap(FURN[a.furn].split(' (')[0]) : '', kitchen].filter(Boolean).join(' · ');
   const p = (a.total != null ? `${eur(a.total)} <small>/month, all in</small>` : `${eur(a.rent)} <small>/month rent</small>`);
   return `<article class="card" data-id="${a.id}">
-    <div class="ph">${photo(a)}<div class="tags"><span class="tag ink">${esc(TYPE[a.t] || a.t)}</span><span class="tag">${a.stay === 'temporary' ? 'Temporary' : 'Long-term'}</span></div><span class="note">${picNote(pic(a))}</span></div>
+    <div class="ph">${photo(a)}<div class="tags"><span class="tag ink">${esc(TYPE[a.t] || a.t)}</span><span class="tag">${a.stay === 'temporary' ? 'Temporary' : 'Long-term'}</span></div></div>
     <div class="cb"><span class="loc">${esc(hoodShort(a))}, ${a.pc}</span><h3>${esc(title(a))}</h3><span class="facts">${esc(facts)}</span>
       ${unknown ? `<span class="small"><span class="ev ev-none"><svg viewBox="0 0 24 24" aria-hidden="true">${EVI.none}</svg>Doesn’t say ${esc(unknown.map(k => FD[k].unk.replace(/ \(.*/, '')).join(', '))}</span></span>` : ''}
       <div class="two">${cardFacts(a)}</div>
@@ -452,7 +463,7 @@ function pageAdvert(id) {
     <h1>${esc(title(a))}</h1><p class="mute" style="margin-top:6px">${esc(hood(a))}, postcode ${a.pc}${kb ? ' · ' + esc(kb) : ''}</p></div>
     <div><div class="bigprice">${a.total != null ? eur(a.total) : eur(a.rent)} /month</div><p class="small mute" style="text-align:right">${a.util ? 'Utilities included' : a.total != null ? 'Rent plus the extra costs in the advert' : 'Rent only; the advert lists no extra costs'}</p></div></div>
   <div class="agrid">
-    <div><div class="aphoto"><img src="${pic(a).src}" alt="${pic(a).own ? 'AI-generated picture based on this advert' : 'AI-generated picture of a similar home, not this one'}"><span class="note" style="position:absolute;right:12px;bottom:12px;background:var(--ink);color:#fff;border-radius:50px;padding:3px 10px;font-size:12px">${pic(a).own ? 'AI image made from this advert, not a photo' : 'AI image of a similar home, not a photo of this one'}</span></div></div>
+    <div><div class="aphoto">${photo(a, true)}</div></div>
     <div class="stack">
       <a class="btn yellow block" href="#/apply/${a.id}${pq()}">Preview application</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="addcmp">${inCmp ? 'Remove from compare' : 'Add to compare'}</button></div>
@@ -634,7 +645,7 @@ function pageLabels() {
   const ex = ADS.find(a => a.id === 'room-1691596') || ADS.find(a => a.reg.ev === 'inferred' && a.reg.v === 'possible');
   const exq = quotes(ex)[0] || '';
   app().innerHTML = `<div class="wrap page"><h1>Every fact says how we know it</h1><p class="mute" style="font-size:17px;margin:16px 0 24px;max-width:1100px">Adverts describe homes in their own words. We turn each one into the same set of facts, and mark each fact with where it came from, so you can decide how much to trust it.</p>
-  <div class="box" style="border:1px solid var(--line)"><h3>Limits</h3><p class="small mute">Adverts are from 2019–2020. Prices and contract law have changed since. The original photos were not kept. Nine pictures were AI-generated from the text of nine adverts; every other advert shows one of them as an example of a similar home, marked as such.</p></div>
+  <div class="box" style="border:1px solid var(--line)"><h3>Limits</h3><p class="small mute">Adverts are from 2019–2020. Prices and contract law have changed since. Photos load from Kamernet where the advert’s photo still exists, and remain the property of the advertiser. When a photo is gone, we show an AI picture instead, labelled as such: nine were made from the text of nine adverts, and every other advert shows one of them as an example of a similar home.</p></div>
   <h2 style="margin:32px 0 16px;font-weight:500">Where each detail comes from</h2>
   <div class="lgrid">${L.map(([h, s, d], i) => `<div><h3>${ev(['stated', 'predicted', 'inferred', 'none', 'hand', 'official'][i], h)}</h3><p style="font-weight:500;font-size:14px">${s}</p><p class="small mute">${d}</p></div>`).join('')}</div>
   <div class="box" style="margin-top:16px"><h3>A label, in context</h3><div class="lgrid" style="margin-top:8px"><div style="background:none;padding:0"><span class="small mute">WORDS IN THE ADVERT</span><p style="font-size:18px;font-weight:500">“${esc(exq)}”</p></div>

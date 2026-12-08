@@ -91,7 +91,8 @@ What similar homes ask is estimated by a gradient-boosting model trained on the 
 - **Adverts:** [Netherlands Rent Properties](https://www.kaggle.com/datasets/juangesino/netherlands-rent-properties) by Juan Gesino, CC BY 4.0, scraped from kamernet.nl. These are old adverts and are no longer available.
 - **Liveability:** Leefbaarometer 2020, by 4-digit postcode. Neighbourhood names come from Statistics Netherlands (CBS).
 - **Map:** © OpenStreetMap contributors, shown with Leaflet.
-- **Images:** the illustrations and the nine home pictures were made with AI tools. Every home picture on the site is labelled as an AI image, not a photo of the home.
+- **Photos:** each advert shows its cover photo, loaded directly from Kamernet (`coverImageUrl` in the Kaggle data). The photos belong to the advertisers and are not copied into this repository. Some links no longer work; then the site shows an AI picture instead.
+- **AI images:** the illustrations and the nine home pictures were made with AI tools. Every AI picture on the site is labelled as an AI image, not a photo of the home.
 
 ## Team
 

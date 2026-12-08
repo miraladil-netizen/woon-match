@@ -1,7 +1,7 @@
 """Build the website's data files from the Woon Match package and Wilhem's ML labels.
 Usage: python3 build_data.py PACKAGE_DIR OUT_DIR ML_LABELS_CSV
 ML_LABELS_CSV is outputs/labels_all_adverts.csv from the woon_match_ml notebook."""
-import sys, json, re, math
+import sys, json, re, math, gzip, os
 import pandas as pd
 from rdflib import Graph, Namespace, URIRef
 P, OUT, MLCSV = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -13,6 +13,12 @@ DCT = Namespace("http://purl.org/dc/terms/")
 J = pd.read_csv(f"{P}/6_input_data/woonmatch_amsterdam_joined.csv")
 LOC = pd.read_csv(f"{P}/6_input_data/woonmatch_location_and_dates.csv").set_index("id")
 ML = pd.read_csv(MLCSV, dtype=str).set_index("externalId")
+# Cover photo links from the Kaggle data (ml/data/properties_amsterdam.jsonl.gz, column coverImageUrl). Many still load from Kamernet; some are dead.
+KAGGLE = os.path.join(os.path.dirname(MLCSV), "..", "data", "properties_amsterdam.jsonl.gz")
+PHOTO = {}
+for line in gzip.open(KAGGLE, "rt"):
+    r_ = json.loads(line); u = r_.get("coverImageUrl") or ""
+    if u.startswith("https://resources.kamernet.nl/image/"): PHOTO[r_["externalId"]] = u.rsplit("/", 1)[1]
 EST = pd.read_csv(f"{P}/5_ml/rent_estimates.csv").set_index("id")
 
 g = Graph(); g.parse(f"{P}/2_data_as_rdf/woonmatch-rules-output.ttl")
@@ -104,6 +110,7 @@ for r in J.itertuples(index=False):
         m = OCC.search(r["text"] or "")
         if m: a["occW"] = m.group(0)
     if i in IMG: a["img"] = f"assets/img/homes/{IMG[i]}.jpg"
+    if i in PHOTO: a["photo"] = PHOTO[i]
     # A monthly price under EUR 200 is a typo in the advert (e.g. EUR 1); leave those adverts out
     if (a["total"] if a["total"] is not None else a["rent"]) < 200:
         dropped.append(i); continue
