@@ -74,7 +74,7 @@ It reads these files:
 | `6_input_data/woonmatch_amsterdam_joined.csv` | the adverts joined with the Leefbaarometer |
 | `6_input_data/woonmatch_location_and_dates.csv` | map positions and dates |
 | `ml/outputs/labels_all_adverts.csv` (in this repository) | registration, places nearby and view for every advert: hand labels for 450 adverts, word rules for the rest |
-| `5_ml/rent_estimates.csv` | what similar homes ask (gradient boosting on the advert's facts and text) |
+| `ml/outputs/rent_estimates_all_adverts.csv` (in this repository) | what similar homes ask (gradient boosting on the advert's facts, from `ml/woon_match_rent.ipynb`) |
 | `2_data_as_rdf/woonmatch-rules-output.ttl` | facts worked out by the ontology rules |
 | `1_ontology/woonmatch-vocab.ttl` | the Dutch renting terms |
 
@@ -84,7 +84,7 @@ Run it again after any of those files change. The script leaves out adverts whos
 
 The group hand-labelled 450 adverts for registration, places nearby, quiet surroundings and view. On those, simple word rules were compared with logistic regression and a random forest. The word rules scored best on all four labels (registration: accuracy 0.94, macro F1 0.90 on a held-out set), so the word rules label every other advert. The notebook and its results are in `ml/`.
 
-What similar homes ask is estimated by a gradient-boosting model trained on the other landlords' adverts (typical error about €108 a month).
+What similar homes ask is estimated by a gradient-boosting model on the advert's facts (type, size, postcode, furnishing, own or shared facilities, location), trained on other landlords' adverts. Over 10 splits by landlord its median error is €113 a month (average €167). Adding the advert text did not lower the median error, so the site uses the facts only. The notebook is `ml/woon_match_rent.ipynb`.
 
 ## Sources and licences
 

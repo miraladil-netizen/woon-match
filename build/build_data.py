@@ -19,7 +19,8 @@ PHOTO = {}
 for line in gzip.open(KAGGLE, "rt"):
     r_ = json.loads(line); u = r_.get("coverImageUrl") or ""
     if u.startswith("https://resources.kamernet.nl/image/"): PHOTO[r_["externalId"]] = u.rsplit("/", 1)[1]
-EST = pd.read_csv(f"{P}/5_ml/rent_estimates.csv").set_index("id")
+# Rent estimate from ml/woon_match_rent.ipynb: plain gradient boosting on the advert facts, one model per landlord fold
+EST = pd.read_csv(os.path.join(os.path.dirname(MLCSV), "rent_estimates_all_adverts.csv")).set_index("externalId")
 
 g = Graph(); g.parse(f"{P}/2_data_as_rdf/woonmatch-rules-output.ttl")
 rules = {}
@@ -105,7 +106,7 @@ for r in J.itertuples(index=False):
     else:
         a["reg"] = {"v": None, "ev": "none"}
     if i in EST.index:
-        e = EST.loc[i]; a["est"] = [int(e.low), int(e.high), {"below the range":"below","within the range":"within","above the range":"above"}[e.position]]
+        e = EST.loc[i]; a["est"] = [int(e.low), int(e.high), e.position]
     if a["people"] is None:
         m = OCC.search(r["text"] or "")
         if m: a["occW"] = m.group(0)

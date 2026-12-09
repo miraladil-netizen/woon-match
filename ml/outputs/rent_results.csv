@@ -1,0 +1,7 @@
+method,mae,median_error,mape,within_15pct
+overall_median,298,200,32.5,33
+median_by_type_and_area,214,150,26.6,44
+linear_facts,174,119,21.3,52
+linear_facts_text,163,116,19.5,53
+boosting_facts,167,118,20.1,53
+boosting_facts_text,165,110,19.8,54

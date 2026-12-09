@@ -1,0 +1,9 @@
+,mae,mae,median_error,median_error,mape,mape,within_15pct,within_15pct
+,mean,std,mean,std,mean,std,mean,std
+method,,,,,,,,
+overall_median,375.8,75.0,226.3,35.1,34.5,2.0,30.0,3.1
+median_by_type_and_area,217.9,21.5,142.5,8.6,23.8,1.1,47.7,1.4
+linear_facts,176.1,10.6,124.1,7.2,19.7,1.1,53.3,2.8
+linear_facts_text,167.4,13.7,117.2,7.0,18.2,0.9,55.8,2.3
+boosting_facts,166.8,11.0,113.3,6.3,18.3,1.0,56.0,2.6
+boosting_facts_text,162.5,12.2,113.2,8.1,17.8,1.0,56.9,2.9
