@@ -29,3 +29,4 @@ Or open the notebook in VS Code and choose the `woon_match_ml` kernel.
 - `data/rent_estimates_package.csv`: the old rent estimate from the earlier Woon Match package, used only for the comparison
 - `outputs/`: results, confusion matrices, and the labels for all adverts
 - `outputs/rent_results.csv`, `outputs/rent_results_repeated_splits.csv`, `outputs/rent_residuals.png`, `outputs/rent_estimates_all_adverts.csv`: the rent notebook's results, residual plot and the estimate for every advert
+- `ml_to_ttl.py` writes `outputs/woonmatch-ml-labels.ttl`: the labels and rent ranges the website uses, as RDF in the ontology's Evidence and PROV-O pattern (word rules are `wm:Inferred` by `ex:word_rules`, hand labels `wm:HandLabelled` by `ex:annotators`, rent ranges `wm:Predicted` by `ex:model_expected_rent_gb`). Run it from the repo root with `python3 ml/ml_to_ttl.py`. It replaces the package's older `woonmatch-predictions.ttl` and `woonmatch-rent-estimates.ttl`.
