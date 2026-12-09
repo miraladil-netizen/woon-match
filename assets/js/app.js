@@ -17,7 +17,7 @@ let ADS = [], AREAS = {}, TERMS = [], BYID = {};
 const EV = {
   stated:   ['From the landlord', 'The landlord filled this in on Kamernet.'],
   predicted:['AI estimate', 'A machine-learning model estimated this from other adverts.'],
-  inferred: ['Auto-extracted', 'Our code took this from the advert automatically. No one checked it by hand.'],
+  inferred: ['Auto-extracted', 'We found this in the advert text automatically. No one checked it by hand.'],
   hand:     ['Checked by our team', 'One of us read the advert and noted this.'],
   none:     ['Not in the advert', 'The advert does not say this.'],
   official: ['Government data', 'Looked up by postcode in a government dataset.'],
@@ -262,21 +262,61 @@ function autoTitle() {
   if (F.budget) t += ' under ' + eur(F.budget);
   return t;
 }
-function cardFacts(a) {
-  const out = [];
-  const add = (k, v, e) => out.push(`<div>${esc(k)}${v}<div class="mute">${e}</div></div>`);
-  const ks = activeKeys();
-  if (ks.includes('people') || F.p === 'daniel') {
-    if (a.people != null) add('Occupancy: ', esc(peopleTxt(a.people).toLowerCase()), ev('stated'));
-    else if (a.occW) add('Occupancy: ', `the description says “${esc(a.occW)}”`, 'Check with the landlord');
-    else add('Occupancy: ', 'not stated', ev('none'));
+// ---- Listing card: says whether the advert fits your choices; the details sit in a hover note and on the advert page ----
+const CI = {
+  size: '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="1"/><path d="M2.5 9h5v6.5M9.5 2.5v4h6"/></svg>',
+  furn: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M2.5 9.5a1.5 1.5 0 0 1 3 0V11h7V9.5a1.5 1.5 0 0 1 3 0V14h-13z"/><path d="M4 14v1.5M14 14v1.5"/></svg>',
+  fits: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M5.2 8.2l1.9 1.9 3.8-4"/></svg>',
+  ask: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" stroke-dasharray="2 2"/><path d="M6.4 6.3a1.7 1.7 0 0 1 3.2.6c0 1.1-1.6 1.4-1.6 2.4"/><circle cx="8" cy="11.4" r=".5"/></svg>',
+};
+const UNK_CARD = {reg: 'whether you can register', people: 'how many people may live here'};
+// What the advert says for one of your choices, and where that answer comes from
+function answerFor(a, k) {
+  const ag = a.age || []; const lo = ag[0] != null && ag[0] > 16 ? ag[0] : null, hi = ag[1] != null && ag[1] < 65 ? ag[1] : null;
+  const A = {
+    budget: () => [eur(cost(a)) + (a.total != null ? ' a month, all in' : ' a month rent'), FD.budget.ev],
+    type: () => [TYPE[a.t] || a.t, 'stated'],
+    reg: () => [regTxt(a.reg).toLowerCase(), a.reg.ev],
+    stay: () => [a.stay === 'temporary' ? 'temporary' : 'long-term', 'inferred'],
+    intl: () => [a.intl ? 'welcome' : 'not welcome', 'inferred'],
+    furn: () => [FURN[a.furn].split(' (')[0], 'stated'],
+    people: () => [peopleTxt(a.people).toLowerCase(), 'stated'],
+    live: () => [LIVE[area(a).cls].toLowerCase(), 'official'],
+    rentvs: () => [RENTTAG[a.est[2]].toLowerCase(), 'predicted'],
+    dep: () => [eur(a.dep), 'stated'],
+    size: () => [a.m2 + ' m²', 'stated'],
+    energy: () => ['label ' + a.energy, 'stated'],
+    from: () => ['from ' + fmonth(a.from.slice(0, 7)), 'stated'],
+    gender: () => [{any: 'any gender', mixed: 'any gender', woman: 'a woman', man: 'a man'}[a.gender], 'stated'],
+    age: () => [lo && hi ? `${lo} to ${hi}` : lo ? `${lo} or older` : hi ? `up to ${hi}` : 'any age', 'stated'],
+    status: () => { const l = (a.status || []).map(x => x.toLowerCase()); return [!l.length ? 'anyone' : l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1], 'stated']; },
+    nearby: () => ['mentioned', a.nearby.ev],
+    view: () => ['mentioned', a.view.ev],
+  };
+  return A[k] ? A[k]() : ['yes', FD[k].ev];
+}
+const choiceTxt = k => {
+  const o = (FD[k].opts || []).find(x => x[0] === F[k]); const lab = o ? o[1] : F[k];
+  const S = {gender: `You are a ${F[k]}`, age: `You are ${F[k]}`, status: ({Student: 'You study', 'Working student': 'You study and work', Working: 'You work', 'Looking for a job': 'You are looking for a job'})[F[k]] || lab, type: lab, stay: lab, budget: lab, people: lab, live: `Neighbourhood ${lab.toLowerCase()}`, reg: `Registration ${lab.toLowerCase()}`};
+  return S[k] || `${FD[k].name}: ${lab.toLowerCase()}`; };
+// A dotted-underlined bit of text that shows a note on hover or keyboard focus
+const tipped = (inner, note) => `<span class="tip" tabindex="0">${inner}<span class="tipbox" role="tooltip">${note}</span></span>`;
+function fitLine(a, unknown) {
+  const ks = activeKeys(); if (!ks.length) return '';
+  const unk = unknown || [], fit = ks.filter(k => !unk.includes(k));
+  let out = '';
+  if (fit.length) {
+    const rows = `<span class="tiphead">What the advert says</span>` + fit.map(k => { const [v, e] = answerFor(a, k); const src = e === 'none' ? 'inferred' : e;
+      return `<span class="tiprow"><span><b>${esc(choiceTxt(k))}:</b> ${esc(v)}</span><span class="src src-${src}"><svg viewBox="0 0 24 24" aria-hidden="true">${EVI[src]}</svg>${esc(EV[src][0])}</span></span>`; }).join('');
+    const txt = unk.length ? `Fits ${fit.length} of your ${ks.length} choices` : ks.length === 1 ? 'Fits your choice' : `Fits all ${ks.length} of your choices`;
+    out += `<span class="fit"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true">${CI.fits.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${tipped(esc(txt), rows)}</span>`;
   }
-  if (ks.includes('reg') || F.p === 'lina' || !ks.length) add('Registration: ', regTxt(a.reg).toLowerCase(), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev));
-  if (ks.includes('gender') || ks.includes('age') || ks.includes('status') || F.p === 'sara') add('', esc(whoFor(a)), ev('stated'));
-  if (ks.includes('intl')) add('Internationals: ', a.intl == null ? 'not mentioned' : a.intl ? 'welcome' : 'not welcome', a.intl == null ? ev('none') : ev('inferred'));
-  if (ks.includes('live') || F.p === 'sara') add('Neighbourhood: ', LIVE[area(a).cls].toLowerCase(), ev('official'));
-  if (a.est) add('Similar homes: ', `${eur(a.est[0])} to ${eur(a.est[1])}`, ev('predicted'));
-  return out.slice(0, 4).join('');
+  if (unk.length) {
+    const what = unk.map(k => UNK_CARD[k] || FD[k].unk.replace(/ \(.*/, ''));
+    const list = what.length > 1 ? what.slice(0, -1).join(', ') + ' or ' + what[what.length - 1] : what[0];
+    out += `<span class="ask"><svg class="ci" viewBox="0 0 16 16" aria-hidden="true">${CI.ask.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>Doesn’t say ${esc(list)}. Ask the landlord.</span>`;
+  }
+  return out;
 }
 const POOL = {room: ['room-1', 'room-2', 'room-3', 'room-4', 'room-5'], studio: ['studio-1', 'studio-2'], apartment: ['apartment-1', 'apartment-2']};
 function pic(a) {
@@ -301,17 +341,14 @@ document.addEventListener('error', e => {
   const note = img.parentElement.querySelector('.note'); if (note) note.textContent = img.dataset.fbnote;
 }, true);
 function card(a, unknown) {
-  const kitchen = a.kitchen ? (a.kitchen === 'own' ? 'Own kitchen' : 'Shared kitchen') : '';
-  const facts = [a.m2 + ' m²', a.furn ? cap(FURN[a.furn].split(' (')[0]) : '', kitchen].filter(Boolean).join(' · ');
   const p = (a.total != null ? `${eur(a.total)} <small>/month, all in</small>` : `${eur(a.rent)} <small>/month rent</small>`);
-  return `<article class="card" data-id="${a.id}">
+  const kf = [a.m2 != null ? `<span>${CI.size}${a.m2} m²</span>` : '', a.furn ? `<span>${CI.furn}${esc(cap(FURN[a.furn].split(' (')[0]))}</span>` : ''].join('');
+  return `<a class="card" data-id="${a.id}" href="#/advert/${a.id}${pq()}">
     <div class="ph">${photo(a)}<div class="tags"><span class="tag ink">${esc(TYPE[a.t] || a.t)}</span><span class="tag">${a.stay === 'temporary' ? 'Temporary' : 'Long-term'}</span></div></div>
-    <div class="cb"><span class="loc">${esc(hoodShort(a))}, ${a.pc}</span><h3>${esc(title(a))}</h3><span class="facts">${esc(facts)}</span>
-      ${unknown ? `<span class="small"><span class="ev ev-none"><svg viewBox="0 0 24 24" aria-hidden="true">${EVI.none}</svg>Doesn’t say ${esc(unknown.map(k => FD[k].unk.replace(/ \(.*/, '')).join(', '))}</span></span>` : ''}
-      <div class="two">${cardFacts(a)}</div>
-      <div class="cfoot"><span class="small mute">${a.dep != null ? 'Deposit ' + eur(a.dep) : 'Deposit not stated'}</span><span class="price">${p}</span></div>
-      <div class="cbtn"><a class="btn sm" href="#/advert/${a.id}${pq()}">View details</a></div>
-    </div></article>`;
+    <div class="cb"><h3>${esc(hoodShort(a))}</h3>${kf ? `<span class="kf">${kf}</span>` : ''}
+      ${fitLine(a, unknown)}
+      <div class="cfoot"><span></span><span class="price">${p}</span></div>
+    </div></a>`;
 }
 function pageArchive() {
   app().innerHTML = `
@@ -631,7 +668,7 @@ function pageLabels() {
   const c = f => fmtN(ADS.filter(f).length);
   const L = [
     ['From the landlord', 'The landlord filled this in on Kamernet.', 'Rent, size, furnishing, pets, dates, who the home is for, own or shared kitchen and bathroom.'],
-    ['Auto-extracted', 'Our code took this from the advert automatically: by spotting key words in the description, or by calculating from the landlord’s fields. No one checked it by hand.', `Registration (${c(a => a.reg.ev === 'inferred')} adverts), places nearby (${c(a => a.nearby?.ev === 'inferred')}) and a view (${c(a => a.view?.ev === 'inferred')}) found by key words. Total monthly cost (${c(a => a.total != null)} adverts), open to students, open to internationals (${c(a => a.intl != null)} adverts say so in words), own kitchen and bathroom, length of stay. “Kaal” means no floors or curtains.`],
+    ['Auto-extracted', 'We worked this out from the advert automatically: by spotting key words in the description, or by calculating from the landlord’s fields. No one checked it by hand.', `Registration (${c(a => a.reg.ev === 'inferred')} adverts), places nearby (${c(a => a.nearby?.ev === 'inferred')}) and a view (${c(a => a.view?.ev === 'inferred')}) found by key words. Total monthly cost (${c(a => a.total != null)} adverts), open to students, open to internationals (${c(a => a.intl != null)} adverts say so in words), own kitchen and bathroom, length of stay. “Kaal” means no floors or curtains.`],
     ['Not in the advert', 'The advert does not say this.', 'The landlord may still mention it in the text, so read the full advert. Tick “Also show adverts that don’t say” to see these adverts.'],
     ['Checked by our team', 'One of us read the advert and noted this.', `Registration, places nearby and view, on 450 adverts (${c(a => a.reg.ev === 'hand')} of them are on this site). We used them to test the key words against two machine-learning models; the key words did best for all four labels.`],
     ['Government data', 'Looked up by postcode in a government dataset.', `Neighbourhood rating and its five parts from the Leefbaarometer 2020 for ${Object.keys(AREAS).length} postcode areas, neighbourhood names from CBS.`],

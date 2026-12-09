@@ -269,3 +269,29 @@ textarea.draft{width:100%;min-height:360px;border:1px solid var(--ink);border-ra
 .kv span:first-child{flex:none;max-width:45%}
 .frow2>div{flex:1}.frow2 select{max-width:55%}
 .frow2 b{overflow-wrap:break-word;hyphens:auto}.frow2 select{max-width:48%}
+
+/* Listing card (9 Dec): fit line, doesn't-say line, dotted hover notes */
+a.card{color:inherit;text-decoration:none}
+a.card:hover{border-color:#b9b8b1}
+a.card:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.cb .kf{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.cb .kf span{display:inline-flex;align-items:center;gap:5px}
+.cb .kf svg,.ci{width:17px;height:17px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cb .fit,.cb .ask{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.cb .fit{color:#2f6f6a;font-weight:500}.cb .fit .ci{stroke:#2f6f6a;width:16px;height:16px}
+.cb .ask{color:var(--mute)}.cb .ask .ci{width:16px;height:16px}
+.cb .cfoot{align-items:center}
+.rentcmp{font-size:13px;color:var(--mute)}
+.tip{position:relative;border-bottom:1.5px dotted currentColor;cursor:help;outline:none}
+.tip:focus-visible{outline:2px solid var(--yellow);outline-offset:2px;border-radius:3px}
+.tipbox{display:none;position:absolute;left:0;bottom:calc(100% + 8px);z-index:30;width:270px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(87,74,13,.14);padding:10px 12px;font-size:12.5px;font-weight:400;line-height:1.4;color:var(--ink);flex-direction:column;gap:6px}
+.tip:hover .tipbox,.tip:focus .tipbox{display:flex}
+.tipbox .ev{align-self:flex-start;font-size:12px;padding:1px 8px 1px 6px}.tipbox .ev svg{width:13px;height:13px}
+.tipbox{width:320px}
+.tiphead{font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+.tiprow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tiprow b{font-weight:500;color:var(--mute)}
+.tiprow .src{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.tiprow .src svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tiprow .src-official{color:#1d4a73}.tiprow .src-predicted{color:var(--ai)}
+.card{overflow:visible}.card .ph{border-radius:10px 10px 0 0}
