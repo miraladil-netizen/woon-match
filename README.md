@@ -15,7 +15,6 @@ Woon Match is a proof of concept by Group 5 for the course Information Organisat
   | Tag | Meaning |
   |---|---|
   | From the landlord | The landlord filled this in on Kamernet. |
-  | AI estimate | A machine-learning model estimated this from other adverts. |
   | Auto-extracted | Our code took this from the advert automatically (key words in the description, or a calculation from the landlord's fields). No one checked it by hand. |
   | Checked by our team | One of us read the advert and noted this. |
   | Government data | Looked up by postcode in a government dataset. |
@@ -23,7 +22,6 @@ Woon Match is a proof of concept by Group 5 for the course Information Organisat
 
 - **Look up Dutch renting terms** such as *kaal*, *borg* and *g/w/l*, linked from every advert.
 - **Check the neighbourhood** with the government's liveability rating (Leefbaarometer 2020) and its five parts.
-- **Compare the price** with what similar homes ask, as estimated by a machine-learning model.
 - **Compare up to three adverts** and **preview an application** with a list of questions to ask the landlord. Nothing is sent.
 
 Three example users guide the design: Lina, an international student who needs to register; Sara, who wants a long-term room that is open to her; and Daniel, who is looking for a home for a couple.
@@ -74,7 +72,6 @@ It reads these files:
 | `6_input_data/woonmatch_amsterdam_joined.csv` | the adverts joined with the Leefbaarometer |
 | `6_input_data/woonmatch_location_and_dates.csv` | map positions and dates |
 | `ml/outputs/labels_all_adverts.csv` (in this repository) | registration, places nearby and view for every advert: hand labels for 450 adverts, word rules for the rest |
-| `ml/outputs/rent_estimates_all_adverts.csv` (in this repository) | what similar homes ask (gradient boosting on the advert's facts, from `ml/woon_match_rent.ipynb`) |
 | `2_data_as_rdf/woonmatch-rules-output.ttl` | facts worked out by the ontology rules |
 | `1_ontology/woonmatch-vocab.ttl` | the Dutch renting terms |
 
@@ -84,7 +81,7 @@ Run it again after any of those files change. The script leaves out adverts whos
 
 The group hand-labelled 450 adverts for registration, places nearby, quiet surroundings and view. On those, simple word rules were compared with logistic regression and a random forest. The word rules scored best on all four labels (registration: accuracy 0.94, macro F1 0.90 on a held-out set), so the word rules label every other advert. The notebook and its results are in `ml/`.
 
-What similar homes ask is estimated by a gradient-boosting model on the advert's facts (type, size, postcode, furnishing, own or shared facilities, location), trained on other landlords' adverts. Over 10 splits by landlord its median error is €113 a month (average €167). Adding the advert text did not lower the median error, so the site uses the facts only. The notebook is `ml/woon_match_rent.ipynb`.
+The group also tried a rent estimate (what similar homes ask), in `ml/woon_match_rent.ipynb`. It is not shown on the website.
 
 ## Sources and licences
 

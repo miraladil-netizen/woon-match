@@ -92,8 +92,6 @@ const FD = {
       if (v === 'kitchen') return a.kitchen == null ? null : a.kitchen === 'own';
       if (v === 'bath') return a.shower === 'shared' || a.toilet === 'shared' ? false : a.shower == null || a.toilet == null ? null : true;
       return a.own == null ? null : a.own; }},
-  rentvs: {name: 'Price vs similar homes', ev: 'predicted', desc: 'Compared with what similar homes ask, as estimated by our AI.', unk: 'an estimate',
-    opts: [['below', 'Below similar homes'], ['within', 'Within the range'], ['above', 'Above similar homes']], test: (a, v) => !a.est ? null : a.est[2] === v},
   dep: {name: 'Deposit (borg)', ev: 'stated', unk: 'the deposit', opts: [['500', 'Up to €500'], ['1000', 'Up to €1,000'], ['2000', 'Up to €2,000']], test: (a, v) => a.dep == null ? null : a.dep <= +v},
   size: {name: 'Size in m²', ev: 'stated', opts: [['10', '10 m² or more'], ['15', '15 m² or more'], ['25', '25 m² or more'], ['40', '40 m² or more'], ['60', '60 m² or more']], test: (a, v) => a.m2 == null ? null : a.m2 >= +v},
   energy: {name: 'Energy label', ev: 'stated', unk: 'the energy label', opts: [['A', 'A'], ['B', 'B or better'], ['C', 'C or better'], ['D', 'D or better']], test: (a, v) => a.energy == null ? null : a.energy <= v},
@@ -113,13 +111,13 @@ const FD = {
 const SORT = [['cost', 'Lowest total cost'], ['-cost', 'Highest total cost'], ['size', 'Largest first']];
 const DEFAULT_BAR = ['budget', 'type', 'reg', 'stay', 'intl', 'furn'];
 const GROUPS = [
-  ['Cost', ['budget', 'dep', 'rentvs']], ['Home', ['type', 'size', 'furn', 'kb', 'energy']], ['Contract', ['reg', 'stay', 'from']],
+  ['Cost', ['budget', 'dep']], ['Home', ['type', 'size', 'furn', 'kb', 'energy']], ['Contract', ['reg', 'stay', 'from']],
   ['Who it’s for', ['intl', 'students', 'gender', 'age', 'status', 'people', 'pets']], ['Household', ['mates', 'matesG', 'lang']], ['Neighbourhood and surroundings', ['live', 'nearby', 'view']],
 ];
 const PERSONAS = {
   lina: {name: 'Lina', tag: 'Lina · registration', who: 'an international student here for one year', set: {type: 'room', budget: '900', reg: 'possible', keep: 'reg'}, bar: ['budget', 'type', 'reg', 'stay', 'intl', 'furn']},
   sara: {name: 'Sara', tag: 'Sara · open to me', set: {type: 'room', stay: 'long-term', gender: 'woman', age: '27', status: 'Working', people: '1', live: '7', keep: 'people'}, bar: ['budget', 'type', 'gender', 'age', 'status', 'people', 'live']},
-  daniel: {name: 'Daniel', tag: 'Daniel · for two', set: {type: 'apst', budget: '1800', people: '2', keep: 'people'}, bar: ['budget', 'type', 'people', 'kb', 'reg', 'rentvs']},
+  daniel: {name: 'Daniel', tag: 'Daniel · for two', set: {type: 'apst', budget: '1800', people: '2', keep: 'people'}, bar: ['budget', 'type', 'people', 'kb', 'reg']},
 };
 
 let F = {}; // current filters, from the URL
@@ -195,10 +193,9 @@ function pageHome() {
   const six = [
     ['See if you can register', 'Every advert says possible, not possible or not mentioned.', ev('inferred'), 'reg'],
     ['Missing facts stay visible', 'If an advert doesn’t say, we tell you, and you can still see it.', ev('none'), 'silent'],
-    ['Every fact says where it comes from', 'The landlord, our team, an AI estimate or government data.', ev('stated'), 'source'],
+    ['Every fact says where it comes from', 'The landlord, automatic extraction, our team or government data.', ev('stated'), 'source'],
     ['Dutch renting terms explained', 'Tap a word like “kaal” or “borg” to see what it means.', ev('inferred'), 'terms'],
     ['How liveable the neighbourhood is', 'The government’s rating for the neighbourhood, and what it is made of.', ev('official'), 'area'],
-    ['What similar homes cost', 'An estimate for homes of the same type, size and neighbourhood.', ev('predicted'), 'similar'],
   ];
   app().innerHTML = `
   <section class="hero"><div class="wrap">
@@ -218,7 +215,7 @@ function pageHome() {
       ${start('daniel', 'daniel', 'A home for a couple', 'See homes for two, plus adverts that don’t say how many people may live there.')}
     </div>
   </div></section>
-  <section class="six"><div class="wrap"><h2>Six ways to understand an advert</h2><div class="sixgrid">
+  <section class="six"><div class="wrap"><h2>Five ways to understand an advert</h2><div class="sixgrid">
     ${six.map((s, i) => `<div><svg class="sixic" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">${IC[s[3]]}</svg><h3><span class="badge">${i + 1}</span>${s[0]}</h3><p>${s[1]}</p><div>${s[2]}</div></div>`).join('')}
   </div></div></section>`;
   $('#homesearch').onsubmit = e => { e.preventDefault(); location.hash = listLink({q: $('#hq').value.trim()}); };
@@ -312,7 +309,6 @@ function card(a, unknown) {
     <div class="cb"><span class="loc">${esc(hoodShort(a))}, ${a.pc}</span><h3>${esc(title(a))}</h3><span class="facts">${esc(facts)}</span>
       ${unknown ? `<span class="small"><span class="ev ev-none"><svg viewBox="0 0 24 24" aria-hidden="true">${EVI.none}</svg>Doesn’t say ${esc(unknown.map(k => FD[k].unk.replace(/ \(.*/, '')).join(', '))}</span></span>` : ''}
       <div class="two">${cardFacts(a)}</div>
-      <div>${rentTag(a)}</div>
       <div class="cfoot"><span class="small mute">${a.dep != null ? 'Deposit ' + eur(a.dep) : 'Deposit not stated'}</span><span class="price">${p}</span></div>
       <div class="cbtn"><a class="btn sm" href="#/advert/${a.id}${pq()}">View details</a></div>
     </div></article>`;
@@ -588,7 +584,6 @@ function pageCompare() {
   app().innerHTML = `<div class="wrap page"><h1>Compare listings</h1><p style="margin:16px 0 28px">See the facts and the open questions side by side, with where each fact comes from.</p>
   ${!list.length ? `<div class="empty-state"><h2>Nothing to compare yet</h2><p class="mute">Open an advert and choose “Add to compare”. You can compare up to three.</p><a class="btn yellow" href="#/listings">Go to rental listings</a></div>` : `<div class="cmp">${list.map(a => `<div class="cmpcard"><p class="small" style="font-weight:600">Selected for comparison</p><h2 style="font-weight:500;margin:14px 0">${esc(title(a))}</h2><p class="mute" style="margin-bottom:14px">${esc(hoodShort(a))}, postcode ${a.pc}${kbTxt(a) ? ' · ' + esc(kbTxt(a)) : ''}</p>
     ${row('Monthly total', a.total != null ? `${eur(a.total)}${a.util ? ' · utilities included' : ''}` : `${eur(a.rent)} rent; extras not stated`, a.total != null ? ev('inferred') : ev('none'))}
-    ${row('Similar homes ask', a.est ? `${eur(a.est[0])} to ${eur(a.est[1])}` : 'No estimate', a.est ? RENTTAG[a.est[2]] + ' · ' + ev('predicted') : '')}
     ${row('Registration', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev))}
     ${row('Occupancy', a.people != null ? esc(peopleTxt(a.people)) : 'Not stated', a.people != null ? ev('stated') : ev('none'))}
     ${row('Who it’s for', esc(whoFor(a)), ev('stated'))}
@@ -636,7 +631,6 @@ function pageLabels() {
   const c = f => fmtN(ADS.filter(f).length);
   const L = [
     ['From the landlord', 'The landlord filled this in on Kamernet.', 'Rent, size, furnishing, pets, dates, who the home is for, own or shared kitchen and bathroom.'],
-    ['AI estimate', 'A machine-learning model estimated this from other adverts.', `What similar homes ask (${c(a => a.est)} adverts). A machine-learning model (gradient boosting) learned it from the facts of other landlords’ adverts: type, size, postcode, furnishing and shared or own facilities. It is typically about €113 off. Check the costs with the landlord.`],
     ['Auto-extracted', 'Our code took this from the advert automatically: by spotting key words in the description, or by calculating from the landlord’s fields. No one checked it by hand.', `Registration (${c(a => a.reg.ev === 'inferred')} adverts), places nearby (${c(a => a.nearby?.ev === 'inferred')}) and a view (${c(a => a.view?.ev === 'inferred')}) found by key words. Total monthly cost (${c(a => a.total != null)} adverts), open to students, open to internationals (${c(a => a.intl != null)} adverts say so in words), own kitchen and bathroom, length of stay. “Kaal” means no floors or curtains.`],
     ['Not in the advert', 'The advert does not say this.', 'The landlord may still mention it in the text, so read the full advert. Tick “Also show adverts that don’t say” to see these adverts.'],
     ['Checked by our team', 'One of us read the advert and noted this.', `Registration, places nearby and view, on 450 adverts (${c(a => a.reg.ev === 'hand')} of them are on this site). We used them to test the key words against two machine-learning models; the key words did best for all four labels.`],
@@ -647,11 +641,11 @@ function pageLabels() {
   app().innerHTML = `<div class="wrap page"><h1>Every fact says how we know it</h1><p class="mute" style="font-size:17px;margin:16px 0 24px;max-width:1100px">Adverts describe homes in their own words. We turn each one into the same set of facts, and mark each fact with where it came from, so you can decide how much to trust it.</p>
   <div class="box" style="border:1px solid var(--line)"><h3>Limits</h3><p class="small mute">Adverts are from 2019–2020. Prices and contract law have changed since. Photos load from Kamernet where the advert’s photo still exists, and remain the property of the advertiser. When a photo is gone, we show an AI picture instead, labelled as such: nine were made from the text of nine adverts, and every other advert shows one of them as an example of a similar home.</p></div>
   <h2 style="margin:32px 0 16px;font-weight:500">Where each detail comes from</h2>
-  <div class="lgrid">${L.map(([h, s, d], i) => `<div><h3>${ev(['stated', 'predicted', 'inferred', 'none', 'hand', 'official'][i], h)}</h3><p style="font-weight:500;font-size:14px">${s}</p><p class="small mute">${d}</p></div>`).join('')}</div>
+  <div class="lgrid">${L.map(([h, s, d], i) => `<div><h3>${ev(['stated', 'inferred', 'none', 'hand', 'official'][i], h)}</h3><p style="font-weight:500;font-size:14px">${s}</p><p class="small mute">${d}</p></div>`).join('')}</div>
   <div class="box" style="margin-top:16px"><h3>A label, in context</h3><div class="lgrid" style="margin-top:8px"><div style="background:none;padding:0"><span class="small mute">WORDS IN THE ADVERT</span><p style="font-size:18px;font-weight:500">“${esc(exq)}”</p></div>
     <div style="background:none;padding:0"><span class="small mute">LABEL SHOWN ON THE SITE</span><p class="small">Registration ${esc(ex.reg.v)}<br>${ev(ex.reg.ev, ex.reg.ev === 'hand' ? 'Checked by our team' : 'Found by key words in the description')}</p><a class="small" href="#/advert/${ex.id}">Open this advert →</a></div></div></div>
   <h2 style="margin:32px 0 16px;font-weight:500">From advert to label</h2>
-  <div class="steps">${[['01', `${fmtN(ADS.length)} adverts`, 'Kamernet, July 2019 to March 2020, duplicates and price typos removed'], ['02', 'Hand labels', '450 adverts labelled by hand for registration, places nearby, quiet surroundings and view'], ['03', 'Key words and AI', 'Key words beat logistic regression and a random forest on all four labels, so key words label the other adverts. A gradient-boosting model estimates what similar homes cost'], ['04', 'One shared structure', 'Every advert is stored the same way: the home, its terms, its neighbourhood and where each fact comes from'], ['05', 'This site', 'Every fact shown with its evidence']].map(s => `<div><b class="n">${s[0]}</b><b>${s[1]}</b><p class="small mute">${s[2]}</p></div>`).join('')}</div>
+  <div class="steps">${[['01', `${fmtN(ADS.length)} adverts`, 'Kamernet, July 2019 to March 2020, duplicates and price typos removed'], ['02', 'Hand labels', '450 adverts labelled by hand for registration, places nearby, quiet surroundings and view'], ['03', 'Key words', 'Key words beat logistic regression and a random forest on all four labels, so key words label the other adverts'], ['04', 'One shared structure', 'Every advert is stored the same way: the home, its terms, its neighbourhood and where each fact comes from'], ['05', 'This site', 'Every fact shown with its evidence']].map(s => `<div><b class="n">${s[0]}</b><b>${s[1]}</b><p class="small mute">${s[2]}</p></div>`).join('')}</div>
   <h2 style="margin:32px 0 16px;font-weight:500">Data sources</h2>
   <div class="lgrid"><div><h3>Netherlands Rent Properties</h3><p class="small mute">A scrape of kamernet.nl published on Kaggle by Juan Gesino, CC BY 4.0. Rooms dominate; one platform only.</p><a class="small" href="https://www.kaggle.com/datasets/juangesino/netherlands-rent-properties" target="_blank" rel="noopener">Open dataset and licence ↗</a></div>
   <div><h3>Leefbaarometer 2020</h3><p class="small mute">The government’s liveability score. We show its official class and five-part breakdown, looked up by 4-digit postcode. Neighbourhood names come from CBS.</p><a class="small" href="https://www.leefbaarometer.nl" target="_blank" rel="noopener">Open the Leefbaarometer ↗</a></div></div></div>`;

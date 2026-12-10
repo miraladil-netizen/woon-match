@@ -105,8 +105,7 @@ for r in J.itertuples(index=False):
                 a[k] = {"ev": SRC[m[c + "_source"]], "w": cue(pat, r["text"]) if m[c + "_source"] == "word_rules" else None}
     else:
         a["reg"] = {"v": None, "ev": "none"}
-    if i in EST.index:
-        e = EST.loc[i]; a["est"] = [int(e.low), int(e.high), e.position]
+    # The rent estimate (EST) is no longer shown on the site (Miral, 10 Dec 2026), so it is not written to the data.
     if a["people"] is None:
         m = OCC.search(r["text"] or "")
         if m: a["occW"] = m.group(0)
