@@ -40,6 +40,7 @@ data/
   terms.json                Dutch renting terms with definitions and sources
 build/
   build_data.py             makes the two data files from the Woon Match package and the ML labels
+  link_relisted.py          links adverts that are the same home listed again later (512 homes, 1,166 adverts)
 ml/
   woon_match_ml.ipynb       the machine-learning notebook: word rules vs logistic regression vs random forest
   data/                     the adverts and the 450 hand labels (with the original label files and labelling notes)
@@ -94,3 +95,9 @@ The group also tried a rent estimate (what similar homes ask), in `ml/woon_match
 ## Team
 
 Group 5, Information Organisation, University of Amsterdam, 2026: Miral (ontology and website), Hana and Justin (hand labelling, data cleaning and joining), and Wilhem (machine learning, `ml/`).
+
+## Homes listed more than once
+
+Some homes were advertised again after the first advert went offline, sometimes at a new price. `build/link_relisted.py` finds them: same landlord, street, postcode, type and size, and never online at the same time. It found 512 homes behind 1,166 adverts; 273 of them changed price. All 5,968 adverts stay on the site, and each advert page lists the home's other adverts and rents.
+
+In RDF (`data/woonmatch-relisted-homes.ttl`) these adverts are separate `wm:Listing`s that share one `wm:Home` through `wm:offersHome`, with an `wm:Inferred` evidence node each. The ontology itself is unchanged. For these adverts the file replaces the `wm:offersHome` triples in the package's `woonmatch-listings.ttl`; `owl:sameAs` links the old home nodes to the shared one.

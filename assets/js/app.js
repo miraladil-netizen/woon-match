@@ -480,6 +480,20 @@ function markText(a) {
   return out + esc(text.slice(pos));
 }
 const termBox = id => { const t = TERMS.find(x => x.id === id); if (!t) return ''; return `<p class="small">Dutch term on this page</p><h3>${esc(t.nl)}</h3><p class="small">${esc(t.en)}. ${esc(t.def)}</p><p style="margin-top:10px"><a class="small" href="#/terms?t=${t.id}" style="font-weight:600">All renting terms →</a></p>`; };
+// Same home listed again at another time (data: a.home = id of the home's first advert)
+function homeHistory(a) {
+  if (!a.home) return '';
+  const all = ADS.filter(x => x.home === a.home).sort((x, y) => x.seen[0] < y.seen[0] ? -1 : 1);
+  if (all.length < 2) return '';
+  const rents = [...new Set(all.map(x => x.rent))];
+  const first = all[0].rent, last = all[all.length - 1].rent;
+  const sum = rents.length === 1 ? `The rent stayed at ${eur(first)}.` : `The rent went from ${eur(first)} to ${eur(last)}.`;
+  return `<section class="blk" id="history"><h2>This home was listed ${all.length} times</h2>
+    <p class="small mute" style="margin:-6px 0 6px">${sum}</p>
+    ${all.map(x => `<div class="crow${x.id === a.id ? ' here' : ''}"><span class="l">${fdate(x.seen[0])} to ${fdate(x.seen[1])}${x.id === a.id ? ' <span class="tag">This advert</span>' : ''}</span><b>${eur(x.rent)}${x.id === a.id ? '' : ` &nbsp;<a href="#/advert/${x.id}">See advert</a>`}</b></div>`).join('')}
+    <p class="small mute" style="margin-top:10px">${ev('inferred')} We matched these adverts automatically: same landlord, street, postcode, type and size, online at different times. No one checked it by hand.</p>
+  </section>`;
+}
 function pageAdvert(id) {
   const a = BYID[id];
   if (!a) { app().innerHTML = `<div class="wrap page"><h1>We can’t find this listing</h1><p style="margin-top:12px"><a href="#/listings">Back to rental listings</a></p></div>`; return; }
@@ -518,6 +532,7 @@ function pageAdvert(id) {
       ${a.est ? crow(`Similar homes ask <span class="small mute">our AI’s estimate for homes like this</span>`, rentTag(a), `${eur(a.est[0])} to ${eur(a.est[1])}`) : ''}
       ${crow('Deposit (<span class="term" role="button" tabindex="0" data-term="Borg">borg</span>)', a.dep != null ? ev('stated') : ev('none'), a.dep != null ? eur(a.dep) : 'Not stated')}
     </section>
+    ${homeHistory(a)}
     <section class="blk" id="highlights"><h2>Highlights</h2><div class="hgrid">
       ${hc('Can you register at this address?', regTxt(a.reg), a.reg.ev === 'none' ? ev('none') : ev(a.reg.ev), a.reg.ev === 'inferred' ? (a.reg.w ? `The description mentions “${esc(a.reg.w)}”. Ask the landlord to confirm.` : 'Found in the description. Ask the landlord to confirm.') : a.reg.ev === 'hand' ? 'One of our team read this advert.' : 'The advert says nothing about registration.')}
       ${hc('Length of stay', esc(stayTxt(a)), ev('inferred'), 'From the dates the landlord gave.')}

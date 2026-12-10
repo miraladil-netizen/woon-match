@@ -128,6 +128,11 @@ for scheme, group in ((WMV.RentalTerms, None), (WMV.FurnishingLevels, "Furnishin
              "src": sorted(str(o) for o in v.objects(c, DCT.source)), "date": next((str(o) for o in v.objects(c, DCT.date)), None),
              "group": group, "n": sum(1 for a in ads if str(c).split("#")[1] in a.get("terms", []))}
         terms.append(t)
+# Same home listed again later: the adverts share one home (see link_relisted.py)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import link_relisted
+HOMES = link_relisted.link(ads)
+link_relisted.write_ttl(HOMES, f"{OUT}/woonmatch-relisted-homes.ttl")
 json.dump({"areas": areas, "adverts": ads}, open(f"{OUT}/adverts.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(terms, open(f"{OUT}/terms.json", "w"), ensure_ascii=False, indent=1)
-print(len(ads), "adverts (", len(dropped), "left out for a price under EUR 200),", len(areas), "areas,", len(terms), "terms")
+print(len(ads), "adverts (", len(dropped), "left out for a price under EUR 200),", len(areas), "areas,", len(terms), "terms,", len(HOMES), "homes listed more than once")
