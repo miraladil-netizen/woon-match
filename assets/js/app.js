@@ -556,7 +556,7 @@ function pageAdvert(id) {
       <p class="small mute" style="margin-top:12px">The landlord’s own text. <span class="q">Red words</span> are the words we used for the facts above. Dotted words are Dutch renting terms: tap one to see what it means.</p></section>
   </div>
   <div class="stack" style="position:sticky;top:96px">
-    <div class="box" id="area"><h3>Neighbourhood</h3>
+    <div class="box" id="area"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Neighbourhood ${ev('official')}</h3>
       <div class="kv"><span>Postcode</span><span>${a.pc}</span></div>
       <div class="kv"><span>Neighbourhood</span><span>${esc(hood(a))}</span></div>
       <div class="kv"><span>Neighbourhood rating (2020)</span><span>${LIVE[ar.cls]}</span></div>
@@ -564,7 +564,7 @@ function pageAdvert(id) {
       <div class="scalelab"><span>Very insufficient</span><span>${LIVE[ar.cls]}: ${ar.cls} of 9</span><span>Excellent</span></div>
       <div class="kv" style="margin-top:8px"><span>Compared with the Dutch average</span><span>${cap(ar.vs)}</span></div>
       ${DIMS.map(([k, n]) => `<div class="kv"><span>${n}</span><span>${cap(ar.dims[k])}</span></div>`).join('')}
-      <p class="small mute" style="margin-top:8px">${ev('official')} Looked up by postcode in the government’s Leefbaarometer 2020. Neighbourhood names come from Statistics Netherlands (CBS).</p></div>
+      <p class="small mute" style="margin-top:8px">Looked up by postcode in the government’s Leefbaarometer 2020. Neighbourhood names come from Statistics Netherlands (CBS).</p></div>
     <div class="termbox" id="termbox">${termBox(firstTerm)}</div>
   </div></div></div>`;
   $('#addcmp').onclick = () => { CMP.toggle(a.id); $('#addcmp').textContent = CMP.has(a.id) ? 'Remove from compare' : 'Add to compare'; };
