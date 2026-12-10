@@ -515,7 +515,7 @@ function pageAdvert(id) {
       <a class="btn yellow block" href="#/apply/${a.id}${pq()}">Preview application</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="addcmp">${inCmp ? 'Remove from compare' : 'Add to compare'}</button></div>
       <div class="box" id="this-advert"><h3>This advert</h3>
-        <div class="kv"><span>Source</span><span>Kamernet</span></div><div class="kv"><span>Advert number</span><span>${a.id}</span></div>
+        <div class="kv"><span>Source</span><span>Kamernet</span></div>
         <div class="kv"><span>Online</span><span>${a.seen ? `${fdate(a.seen[0])} to ${fdate(a.seen[1])}` : '2019–2020'}</span></div>
         <div class="kv"><span>Facts come from</span><span>${esc(labelledBy)}</span></div>
         <p class="small mute" style="margin-top:8px">This is a demo. Previewing an application sends nothing to the landlord.</p></div>
