@@ -104,7 +104,7 @@ const FD = {
   pets: {name: 'Pets', ev: 'stated', opts: [['yes', 'Allowed'], ['talk', 'Allowed or in overleg']], test: (a, v) => v === 'yes' ? a.pets === 'yes' : a.pets !== 'no'},
   mates: {name: 'Number of housemates', ev: 'stated', unk: 'the number of housemates', opts: [['0', 'None'], ['1', 'One'], ['2', 'Two'], ['3', 'Three or more']], test: (a, v) => a.mates == null ? null : +v === 3 ? a.mates >= 3 : a.mates === +v},
   matesG: {name: "Housemates' gender", ev: 'stated', unk: "the housemates' gender", opts: [['female', 'Women'], ['male', 'Men'], ['mixed', 'Mixed']], test: (a, v) => a.matesG == null ? null : a.matesG === v},
-  lang: {name: 'Preferred language', ev: 'stated', unk: 'a language', opts: [['English', 'English'], ['Dutch', 'Dutch']], test: (a, v) => a.lang == null ? null : a.lang.includes(v)},
+  lang: {name: 'Preferred language', ev: 'stated', unk: 'a language', opts: [['English', 'English'], ['Dutch', 'Dutch']], test: (a, v) => a.lang == null || a.lang.includes(v)},
   nearby: {name: 'Places nearby mentioned', ev: 'inferred', desc: 'The description mentions shops, public transport, parks, universities or the city centre nearby.', unk: 'places nearby', opts: [['yes', 'Yes']], test: a => a.nearby ? true : null},
   view: {name: 'View mentioned', ev: 'inferred', desc: 'The description says you can see something from the home.', unk: 'a view', opts: [['yes', 'Yes']], test: a => a.view ? true : null},
 };
@@ -290,6 +290,7 @@ function answerFor(a, k) {
     gender: () => [{any: 'any gender', mixed: 'any gender', woman: 'a woman', man: 'a man'}[a.gender], 'stated'],
     age: () => [lo && hi ? `${lo} to ${hi}` : lo ? `${lo} or older` : hi ? `up to ${hi}` : 'any age', 'stated'],
     status: () => { const l = (a.status || []).map(x => x.toLowerCase()); return [!l.length ? 'anyone' : l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1], 'stated']; },
+    lang: () => [langTxt(a).toLowerCase(), 'stated'],
     nearby: () => ['mentioned', a.nearby.ev],
     view: () => ['mentioned', a.view.ev],
   };
@@ -481,6 +482,8 @@ function markText(a) {
 }
 const termBox = id => { const t = TERMS.find(x => x.id === id); if (!t) return ''; return `<p class="small">Dutch term on this page</p><h3>${esc(t.nl)}</h3><p class="small">${esc(t.en)}. ${esc(t.def)}</p><p style="margin-top:10px"><a class="small" href="#/terms?t=${t.id}" style="font-weight:600">All renting terms →</a></p>`; };
 // Same home listed again at another time (data: a.home = id of the home's first advert)
+const langAll = a => !!a.lang && a.lang.split('; ').length >= 18;
+const langTxt = a => !a.lang || langAll(a) ? 'No preference' : a.lang.replace(/; /g, ', ');
 function homeHistory(a) {
   if (!a.home) return '';
   const all = ADS.filter(x => x.home === a.home).sort((x, y) => x.seen[0] < y.seen[0] ? -1 : 1);
@@ -550,7 +553,7 @@ function pageAdvert(id) {
       ${hc('Open to internationals', a.intl == null ? 'Not mentioned' : a.intl ? 'Welcome' : 'Not welcome', a.intl == null ? ev('none') : ev('inferred'), a.intlW ? `The advert says “${esc(a.intlW)}”.` : '')}
       ${hc('Open to students', a.students == null ? 'Yes, any status' : a.students ? 'Yes' : 'No', a.students == null ? ev('stated') : ev('inferred'))}
       ${a.mates != null ? hc('Housemates', a.mates === 0 ? 'None' : `${a.mates}${a.matesG ? ', ' + {female: 'women', male: 'men', mixed: 'mixed'}[a.matesG] : ''}`, ev('stated')) : ''}
-      ${a.lang ? hc('Preferred language', esc(a.lang.split('; ').length > 6 ? 'Many languages' : a.lang.replace(/; /g, ', ')), ev('stated')) : ''}
+      ${hc('Preferred language', esc(langTxt(a)), ev('stated'), !a.lang ? 'The landlord chose “Not important”.' : langAll(a) ? 'The landlord ticked every language on the list.' : '')}
     </div></section>
     <section class="original" id="words"><h2>Landlord’s description</h2><div class="txt">${markText(a)}</div>
       <p class="small mute" style="margin-top:12px">The landlord’s own text. <span class="q">Red words</span> are the words we used for the facts above. Dotted words are Dutch renting terms: tap one to see what it means.</p></section>
